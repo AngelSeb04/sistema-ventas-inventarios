@@ -12,9 +12,9 @@ Como proyecto de portafolio, la prioridad es demostrar la integridad de las vent
 
 | Área | Tecnologías |
 | --- | --- |
-| Backend | Java 21, Maven, Spring Boot, Spring Security, Spring Data JPA, API REST con Swagger/OpenAPI y JUnit |
-| Frontend | React con TypeScript, Vite y Tailwind CSS |
-| Datos | PostgreSQL 17 y migraciones versionadas con Flyway |
+| Backend | Java 21.0.7, Maven 3.9.10 mediante Wrapper 3.3.4, Spring Boot y Spring Data JPA 4.2.0, Spring Security 7.2.0, Hibernate ORM 7.4.15.Final, Hibernate Validator 9.1.6.Final, Springdoc OpenAPI 3.2.1 y JUnit 6.1.3 |
+| Frontend | Node.js 22.15.1, npm 10.9.2, React 19.3.1, TypeScript 5.9.3, Vite 8.4.1, Tailwind CSS 4.3.5 y ESLint 10.16.0 |
+| Datos | PostgreSQL 17.5, controlador JDBC 42.7.14 y Flyway 12.11.0 con soporte para PostgreSQL |
 | Desarrollo y control de versiones | Windows, Visual Studio Code, Git y GitHub |
 | Integración continua | GitHub Actions para compilar y ejecutar pruebas en la fase final |
 
@@ -26,8 +26,8 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 
 | Ruta | Contenido previsto |
 | --- | --- |
-| `backend/` | Aplicación Spring Boot y pruebas con JUnit. |
-| `frontend/` | Aplicación React con TypeScript. |
+| `backend/` | Aplicación Spring Boot en `com.angelseb.ventasinventarios`, Maven Wrapper y pruebas del endpoint de estado. |
+| `frontend/` | Aplicación React con TypeScript, cliente en `src/api/` y pantalla temporal en `src/features/health/`. |
 | `database/` | Recursos auxiliares de base de datos. Las migraciones de Flyway se integrarán en `backend/`. |
 | `docs/` | Documentación de requisitos y diseño técnico. |
 
@@ -36,4 +36,49 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 - [Arquitectura](docs/03_arquitectura.md)
 - [Modelo de datos y diagrama entidad-relación](docs/04_modelo_datos.md)
 
-**Estado.** Fase 1, paso 2. Requisitos y diseño técnico documentados. La implementación y la creación de la base de datos quedan para una etapa posterior.
+## Instalación y comprobaciones en Windows
+
+Desde `backend/`, compilar el JAR y ejecutar las pruebas HTTP iniciales. Estas pruebas no requieren PostgreSQL.
+
+```powershell
+.\mvnw.cmd verify
+```
+
+Desde `frontend/`, instalar las dependencias del archivo de bloqueo y verificar el proyecto.
+
+```powershell
+npm.cmd ci
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd run build
+```
+
+## Ejecutar la pantalla temporal
+
+Con PostgreSQL activo y `backend/.env` configurado, ejecutar el JAR desde `backend/` después de compilarlo.
+
+```powershell
+java -jar target/ventas-inventarios-0.1.0.jar
+```
+
+En otra terminal, desde `frontend/`, iniciar Vite.
+
+```powershell
+npm.cmd run dev
+```
+
+Abrir [la pantalla temporal](http://127.0.0.1:5173/) y comprobar que muestre «Backend conectado». Vite dirige las solicitudes `/api` al backend, que escucha por defecto en `127.0.0.1:8080`. El único endpoint público del backend es `GET /api/health`. Swagger UI y OpenAPI permanecen deshabilitados durante esta fase.
+
+## Configuración local de PostgreSQL
+
+La aplicación está configurada para usar PostgreSQL en `localhost:5432`, con la base dedicada `ventas_inventarios` y el usuario exclusivo `ventas_app`. Para preparar una instalación nueva, abrir una sesión de `psql` con una cuenta administradora y ejecutar estas instrucciones en orden. `\password` solicitará una contraseña sin incluirla en la instrucción SQL.
+
+```text
+CREATE ROLE ventas_app LOGIN;
+\password ventas_app
+CREATE DATABASE ventas_inventarios OWNER ventas_app;
+```
+
+Usar `DB_URL`, `DB_USER` y `DB_PASSWORD` como variables de entorno o copiar `backend/.env.example` a `backend/.env` y completar el valor de `DB_PASSWORD` allí. Git excluye `.env`. Flyway es el único gestor del esquema y Hibernate está configurado con `ddl-auto=validate`. Las conexiones de PostgreSQL usan `America/Lima` y los instantes gestionados por JDBC se manejan en UTC.
+
+**Estado.** Fase 1, paso 3 completado. Arranque verificado con conexión autenticada a PostgreSQL, Flyway e Hibernate activos, y respuesta del backend a través del proxy de Vite. Las entidades, las migraciones del dominio y la autenticación definitiva corresponden a una fase posterior.
