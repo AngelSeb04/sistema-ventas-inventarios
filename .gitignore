@@ -1,0 +1,44 @@
+# Java, Maven y Spring Boot
+target/
+*.class
+*.log
+logs/
+
+# React, Vite y Node.js
+node_modules/
+dist/
+.vite/
+coverage/
+.npm/
+
+# Variables de entorno y configuración local
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+application-local.properties
+application-local.yml
+application-local.yaml
+application-secrets.properties
+application-secrets.yml
+application-secrets.yaml
+
+# Credenciales, claves privadas y almacenes de claves
+secrets/
+credentials/
+credentials.json
+secrets.json
+.npmrc
+.pgpass
+pgpass.conf
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Archivos locales del editor y Windows
+.vscode/settings.json
+Thumbs.db
+Desktop.ini
