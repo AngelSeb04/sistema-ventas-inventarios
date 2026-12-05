@@ -13,6 +13,7 @@
 | RN-09 | Los productos se desactivan lógicamente y mantienen sus referencias históricas. Un producto desactivado deja de ofrecerse para ventas, entradas y ajustes. Una venta confirmada y sus movimientos permanecen disponibles en las consultas autorizadas. |
 | RN-10 | El backend comprueba que la cuenta esté activa y aplica los permisos de `ADMIN` y `VENDEDOR`. Los filtros por autor para el vendedor se aplican en el servidor incluso cuando se consulta una venta por identificador. |
 | RN-11 | Se registra el instante de cada venta y movimiento con `TIMESTAMPTZ`. El dashboard y los filtros por fecha usan el calendario de `America/Lima`. Un rango de fechas incluye el inicio del primer día y excluye el inicio del día siguiente al fin seleccionado. |
+| RN-12 | Debe quedar al menos un `ADMIN` activo al desactivar una cuenta o cambiar un rol. Las modificaciones concurrentes de cuentas se serializan en PostgreSQL. Un cambio de rol, estado o nombre de usuario revoca todas las sesiones anteriores de la cuenta. |
 
 ## Criterios para pruebas futuras
 

@@ -21,7 +21,7 @@ La prioridad es validar el registro de ventas, la consistencia del inventario, l
 | RF-03 | Registro de ventas | Seleccionar varios productos activos, indicar cantidades y mostrar los importes antes de confirmar. El backend validará las existencias y los precios, calculará el total y confirmará la operación completa. |
 | RF-04 | Inventario | Consultar stock actual. Registrar entradas y ajustes con motivo. Consultar el historial por producto, fecha y tipo de movimiento, con identificación del usuario responsable. |
 | RF-05 | Historial de ventas | Buscar por identificador de venta, filtrar por fechas y consultar el detalle con los precios aplicados en la confirmación. |
-| RF-06 | Usuarios y seguridad | Iniciar y cerrar sesión. Administrar cuentas desde el rol `ADMIN`, con creación, asignación de un rol al crear, activación y desactivación. Aplicar permisos en el backend y limitar el acceso a ventas según su autor. |
+| RF-06 | Usuarios y seguridad | Iniciar y cerrar sesión. El rol `ADMIN` puede consultar y crear cuentas, editar su nombre de usuario y rol, y activar o desactivar cuentas. Aplicar permisos en el backend y limitar el acceso a ventas según su autor. |
 
 ## Matriz de permisos propuesta
 

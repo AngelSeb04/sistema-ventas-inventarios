@@ -26,7 +26,7 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 
 | Ruta | Contenido previsto |
 | --- | --- |
-| `backend/` | Aplicación Spring Boot en `com.angelseb.ventasinventarios`, Maven Wrapper, migración inicial de Flyway y pruebas HTTP y de persistencia. |
+| `backend/` | Aplicación Spring Boot en `com.angelseb.ventasinventarios`, Maven Wrapper, migraciones Flyway, autenticación por sesión, API de usuarios y pruebas. |
 | `frontend/` | Aplicación React con TypeScript, cliente en `src/api/` y pantalla temporal en `src/features/health/`. |
 | `database/` | Recursos auxiliares de base de datos. Las migraciones de Flyway se integrarán en `backend/`. |
 | `docs/` | Documentación de requisitos y diseño técnico. |
@@ -44,7 +44,7 @@ Desde `backend/`, compilar el JAR y ejecutar las pruebas HTTP que no requieren P
 .\mvnw.cmd verify
 ```
 
-Para ejecutar también las pruebas de persistencia, preparar `ventas_inventarios_test` en PostgreSQL 17 desde una sesión administrativa de `psql`.
+Para ejecutar también las pruebas de persistencia y seguridad por HTTP real, preparar una base de pruebas vacía `ventas_inventarios_test` en PostgreSQL 17 desde una sesión administrativa de `psql`.
 
 ```sql
 CREATE DATABASE ventas_inventarios_test OWNER ventas_app;
@@ -56,7 +56,7 @@ Desde `backend/`, con las credenciales locales del usuario de pruebas configurad
 .\mvnw.cmd '-Dpersistence.tests=true' verify
 ```
 
-La suite usa `ventas_inventarios_test` en el puerto `5432` por defecto y puede usar otro puerto con `-Dpersistence.test.port`. Flyway prepara el esquema de pruebas, Hibernate lo valida y las filas de prueba se revierten al terminar cada caso.
+La suite usa `ventas_inventarios_test` en el puerto `5432` por defecto y puede usar otro puerto con `-Dpersistence.test.port`. Flyway prepara el esquema y Hibernate lo valida. Las pruebas de persistencia revierten sus transacciones y las pruebas HTTP eliminan sus propias cuentas de prueba.
 
 Desde `frontend/`, instalar las dependencias del archivo de bloqueo y verificar el proyecto.
 
@@ -81,7 +81,7 @@ En otra terminal, desde `frontend/`, iniciar Vite.
 npm.cmd run dev
 ```
 
-Abrir [la pantalla temporal](http://127.0.0.1:5173/) y comprobar que muestre «Backend conectado». Vite dirige las solicitudes `/api` al backend, que escucha por defecto en `127.0.0.1:8080`. El único endpoint público del backend es `GET /api/health`. Swagger UI y OpenAPI permanecen deshabilitados durante esta fase.
+Abrir [la pantalla temporal](http://127.0.0.1:5173/) y comprobar que muestre «Backend conectado». Vite dirige las solicitudes `/api` al backend, que escucha por defecto en `127.0.0.1:8080`. Las rutas públicas son la comprobación de estado, la obtención del token CSRF y el inicio de sesión con un token válido. Swagger UI y OpenAPI están deshabilitados por defecto.
 
 ## Configuración local de PostgreSQL
 
@@ -95,4 +95,19 @@ CREATE DATABASE ventas_inventarios OWNER ventas_app;
 
 Usar `DB_URL`, `DB_USER` y `DB_PASSWORD` como variables de entorno o copiar `backend/.env.example` a `backend/.env` y completar el valor de `DB_PASSWORD` allí. Git excluye `.env`. Flyway es el único gestor del esquema y Hibernate está configurado con `ddl-auto=validate`. Las conexiones de PostgreSQL usan `America/Lima` y los instantes gestionados por JDBC se manejan en UTC.
 
-**Estado.** Fase 2, paso 1. Migración inicial, entidades JPA y repositorios implementados. La autenticación definitiva y los servicios de negocio corresponden a pasos posteriores.
+## Crear el primer administrador
+
+En `backend/.env`, agregar `BOOTSTRAP_ADMIN_ENABLED=true`, `BOOTSTRAP_ADMIN_USERNAME` y `BOOTSTRAP_ADMIN_PASSWORD`. Completar localmente la contraseña con al menos 12 caracteres y un máximo de 72 bytes en UTF-8. Al iniciar el backend, Flyway aplica las migraciones y el inicializador intenta crear la cuenta `ADMIN`. Si ya existe un `ADMIN`, incluso inactivo, o el nombre de usuario está ocupado, se conservan las cuentas existentes.
+
+Después de comprobar el acceso, configurar `BOOTSTRAP_ADMIN_ENABLED=false`, retirar `BOOTSTRAP_ADMIN_PASSWORD` de `.env` y reiniciar el backend. Para un entorno HTTPS, configurar `SESSION_COOKIE_SECURE=true`. `SESSION_TIMEOUT` permite cambiar el tiempo de inactividad, que por defecto es `30m`.
+
+## Flujo de sesión y CSRF para React
+
+1. Solicitar `GET /api/auth/csrf` desde el mismo origen. Mantener las cookies del navegador con `credentials: 'same-origin'` y guardar en memoria los valores `headerName` y `token` de la respuesta.
+2. Enviar `POST /api/auth/login` con el token en la cabecera indicada. El cuerpo es `application/x-www-form-urlencoded` con `username` y `password`, por ejemplo mediante `URLSearchParams`. Una respuesta válida devuelve la identidad y el rol en JSON y renueva el identificador de la sesión.
+3. Tras iniciar sesión, volver a solicitar `GET /api/auth/csrf` y reemplazar el token guardado. Consultar `GET /api/auth/me` para recuperar la identidad. Adjuntar el token vigente en las operaciones que modifican datos.
+4. Para salir, enviar `POST /api/auth/logout` con el token vigente. Después de recibir `200`, descartar el token y obtener uno nuevo con `GET /api/auth/csrf` antes de otro inicio de sesión. Ante `401`, solicitar al usuario que inicie sesión. Ante `403` con código `INVALID_CSRF`, obtener un token nuevo antes de volver a intentar la acción.
+
+Solo `ADMIN` puede usar `GET /api/users`, `GET /api/users/{id}`, `POST /api/users`, `PUT /api/users/{id}` y `PATCH /api/users/{id}/status`. La lista admite `page` y `size`. El alta recibe `username`, `password` y `role`. La edición recibe `username` y `role`, y el cambio de estado recibe `active`.
+
+**Estado.** Fase 2, paso 2. Backend con autenticación por sesión y gestión de usuarios. La pantalla temporal del frontend sigue siendo una comprobación de conectividad.

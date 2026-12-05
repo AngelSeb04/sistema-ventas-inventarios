@@ -30,9 +30,17 @@ server:
   servlet:
     session:
       timeout: ${SESSION_TIMEOUT:30m}
+      tracking-modes: cookie
       cookie:
         http-only: true
         same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
+
+app:
+  bootstrap-admin:
+    enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
+    username: ${BOOTSTRAP_ADMIN_USERNAME:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
 
 springdoc:
   api-docs:

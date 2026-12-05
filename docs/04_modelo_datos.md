@@ -13,7 +13,10 @@ Flyway gestiona las tablas, claves, restricciones e índices mediante migracione
 | `password_hash` | `VARCHAR(255)` | Hash de la contraseña. |
 | `role` | `VARCHAR(10)` | `CHECK` para `ADMIN` o `VENDEDOR`. Un rol por cuenta. |
 | `active` | `BOOLEAN` | Valor inicial `true`. |
+| `session_version` | `BIGINT` | Valor inicial `0`, no negativo. Se incrementa al modificar el nombre de usuario, el rol o el estado para revocar sesiones anteriores. |
 | `created_at` | `TIMESTAMPTZ` | Instante de registro. |
+
+Flyway incorpora `session_version` mediante `V2__add_user_session_version.sql`, que inicializa en `0` las cuentas existentes.
 
 ## `categories`
 
@@ -94,6 +97,7 @@ erDiagram
         varchar password_hash
         varchar role
         boolean active
+        bigint session_version
         timestamptz created_at
     }
     categories {

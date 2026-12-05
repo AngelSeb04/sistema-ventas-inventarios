@@ -20,7 +20,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 60, unique = true, updatable = false)
+    @Column(nullable = false, length = 60, unique = true)
     private String username;
 
     @Column(name = "password_hash", nullable = false, length = 255)
@@ -33,6 +33,9 @@ public class User {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(name = "session_version", nullable = false)
+    private long sessionVersion;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -40,10 +43,34 @@ public class User {
     }
 
     public User(String username, String passwordHash, UserRole role, Instant createdAt) {
-        this.username = username.strip().toLowerCase(Locale.ROOT);
+        this.username = normalizeUsername(username);
         this.passwordHash = passwordHash;
         this.role = role;
         this.createdAt = createdAt;
+    }
+
+    public static String normalizeUsername(String username) {
+        return username.strip().toLowerCase(Locale.ROOT);
+    }
+
+    public void updateIdentity(String username, UserRole role) {
+        String normalized = normalizeUsername(username);
+        if (!this.username.equals(normalized) || this.role != role) {
+            this.username = normalized;
+            this.role = role;
+            sessionVersion++;
+        }
+    }
+
+    public void setActive(boolean active) {
+        if (this.active != active) {
+            this.active = active;
+            sessionVersion++;
+        }
+    }
+
+    public long getSessionVersion() {
+        return sessionVersion;
     }
 
     public Long getId() {
