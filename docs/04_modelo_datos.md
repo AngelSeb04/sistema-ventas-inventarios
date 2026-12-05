@@ -2,7 +2,7 @@
 
 El modelo propone seis tablas en PostgreSQL 17. Cada tabla tendrá una PK `id` de tipo `BIGINT` generada por identidad. Los campos son obligatorios salvo donde se indique. Las FK serán restrictivas ante eliminaciones, sin borrado en cascada de registros históricos.
 
-Flyway gestionará las tablas, claves, restricciones e índices mediante migraciones versionadas. Hibernate validará la correspondencia del esquema con las entidades mediante `spring.jpa.hibernate.ddl-auto=validate`. Flyway mantendrá su propio historial técnico de migraciones, separado de las seis entidades de negocio.
+Flyway gestiona las tablas, claves, restricciones e índices mediante migraciones versionadas. `V1__create_initial_schema.sql` crea las seis tablas y sus índices. Hibernate valida la correspondencia del esquema con las entidades mediante `spring.jpa.hibernate.ddl-auto=validate`. Flyway mantiene su propio historial técnico de migraciones, separado de las seis entidades de negocio. Las entidades representan los campos `TIMESTAMPTZ` con `Instant`.
 
 ## `users`
 

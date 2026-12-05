@@ -26,7 +26,7 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 
 | Ruta | Contenido previsto |
 | --- | --- |
-| `backend/` | Aplicación Spring Boot en `com.angelseb.ventasinventarios`, Maven Wrapper y pruebas del endpoint de estado. |
+| `backend/` | Aplicación Spring Boot en `com.angelseb.ventasinventarios`, Maven Wrapper, migración inicial de Flyway y pruebas HTTP y de persistencia. |
 | `frontend/` | Aplicación React con TypeScript, cliente en `src/api/` y pantalla temporal en `src/features/health/`. |
 | `database/` | Recursos auxiliares de base de datos. Las migraciones de Flyway se integrarán en `backend/`. |
 | `docs/` | Documentación de requisitos y diseño técnico. |
@@ -38,11 +38,25 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 
 ## Instalación y comprobaciones en Windows
 
-Desde `backend/`, compilar el JAR y ejecutar las pruebas HTTP iniciales. Estas pruebas no requieren PostgreSQL.
+Desde `backend/`, compilar el JAR y ejecutar las pruebas HTTP que no requieren PostgreSQL.
 
 ```powershell
 .\mvnw.cmd verify
 ```
+
+Para ejecutar también las pruebas de persistencia, preparar `ventas_inventarios_test` en PostgreSQL 17 desde una sesión administrativa de `psql`.
+
+```sql
+CREATE DATABASE ventas_inventarios_test OWNER ventas_app;
+```
+
+Desde `backend/`, con las credenciales locales del usuario de pruebas configuradas, ejecutar lo siguiente.
+
+```powershell
+.\mvnw.cmd '-Dpersistence.tests=true' verify
+```
+
+La suite usa `ventas_inventarios_test` en el puerto `5432` por defecto y puede usar otro puerto con `-Dpersistence.test.port`. Flyway prepara el esquema de pruebas, Hibernate lo valida y las filas de prueba se revierten al terminar cada caso.
 
 Desde `frontend/`, instalar las dependencias del archivo de bloqueo y verificar el proyecto.
 
@@ -55,10 +69,10 @@ npm.cmd run build
 
 ## Ejecutar la pantalla temporal
 
-Con PostgreSQL activo y `backend/.env` configurado, ejecutar el JAR desde `backend/` después de compilarlo.
+Con PostgreSQL activo y `backend/.env` configurado, ejecutar el JAR de Spring Boot desde `backend/` después de compilarlo. Maven genera el ejecutable con el sufijo `-exec`.
 
 ```powershell
-java -jar target/ventas-inventarios-0.1.0.jar
+java -jar target/ventas-inventarios-0.1.0-exec.jar
 ```
 
 En otra terminal, desde `frontend/`, iniciar Vite.
@@ -81,4 +95,4 @@ CREATE DATABASE ventas_inventarios OWNER ventas_app;
 
 Usar `DB_URL`, `DB_USER` y `DB_PASSWORD` como variables de entorno o copiar `backend/.env.example` a `backend/.env` y completar el valor de `DB_PASSWORD` allí. Git excluye `.env`. Flyway es el único gestor del esquema y Hibernate está configurado con `ddl-auto=validate`. Las conexiones de PostgreSQL usan `America/Lima` y los instantes gestionados por JDBC se manejan en UTC.
 
-**Estado.** Fase 1, paso 3 completado. Arranque verificado con conexión autenticada a PostgreSQL, Flyway e Hibernate activos, y respuesta del backend a través del proxy de Vite. Las entidades, las migraciones del dominio y la autenticación definitiva corresponden a una fase posterior.
+**Estado.** Fase 2, paso 1. Migración inicial, entidades JPA y repositorios implementados. La autenticación definitiva y los servicios de negocio corresponden a pasos posteriores.

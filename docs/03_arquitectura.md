@@ -79,7 +79,7 @@ La API devolverá un cuerpo JSON con `code`, `message` y, cuando corresponda, `f
 
 | Área | Paquetes y componentes previstos |
 | --- | --- |
-| Backend | `com.portfolio.salesinventory.catalog` para productos y categorías, `sales` para ventas e historial, `inventory` para existencias y movimientos, `dashboard` para indicadores, `users` para cuentas y `security` para autenticación y autorización. Los nombres abreviados se ubicarán bajo el mismo paquete base. |
+| Backend | `com.angelseb.ventasinventarios.catalog` para productos y categorías, `sales` para ventas e historial, `inventory` para existencias y movimientos, `dashboard` para indicadores, `users` para cuentas y `security` para autenticación y autorización. Los nombres abreviados se ubicarán bajo el mismo paquete base. |
 | Capas de backend | Subpaquetes `controller`, `service`, `repository`, `entity` y `dto` dentro de cada módulo donde se necesiten. `common.error` alojará el formato y manejo de errores compartidos. |
 | Frontend | `src/features/dashboard`, `products`, `sales`, `inventory`, `sales-history` y `auth`. `src/api` contendrá el cliente HTTP y `src/components` los componentes reutilizables. |
 
