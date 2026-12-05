@@ -1,5 +1,9 @@
 package com.angelseb.ventasinventarios.common.error;
 
+import org.postgresql.util.PSQLException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -18,6 +22,32 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiError> handleApiException(ApiException exception) {
         return ResponseEntity.status(exception.status()).body(exception.error());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ApiError> handleIntegrityViolation(DataIntegrityViolationException exception) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            if (cause instanceof PSQLException violation && "23505".equals(violation.getSQLState())
+                    && violation.getServerErrorMessage() != null && violation.getServerErrorMessage().getConstraint() != null) {
+                switch (violation.getServerErrorMessage().getConstraint()) {
+                    case "ux_categories_name_lower":
+                        return ResponseEntity.status(HttpStatus.CONFLICT)
+                                .body(new ApiError("CATEGORY_NAME_TAKEN", "El nombre de categoría ya está en uso."));
+                    case "uq_products_sku":
+                        return ResponseEntity.status(HttpStatus.CONFLICT)
+                                .body(new ApiError("SKU_TAKEN", "El SKU ya está en uso."));
+                    default:
+                        break;
+                }
+            }
+        }
+        return handleUnexpected();
+    }
+
+    @ExceptionHandler({PessimisticLockingFailureException.class, QueryTimeoutException.class})
+    ResponseEntity<ApiError> handleLockFailure() {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(new ApiError("RESOURCE_BUSY", "El recurso está ocupado. Vuelve a intentar la operación."));
     }
 
     @Override

@@ -18,11 +18,26 @@ public class Category {
     @Column(nullable = false, length = 100)
     private String name;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
     protected Category() {
     }
 
     public Category(String name) {
+        rename(name);
+    }
+
+    public void rename(String name) {
         this.name = name.strip();
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 
     public Long getId() {

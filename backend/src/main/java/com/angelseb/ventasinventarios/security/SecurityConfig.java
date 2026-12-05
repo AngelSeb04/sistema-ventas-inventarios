@@ -59,6 +59,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/categories/*", "/api/products", "/api/products/*")
+                                .hasAnyRole("ADMIN", "VENDEDOR")
+                        .requestMatchers("/api/categories", "/api/categories/**", "/api/products", "/api/products/**")
+                                .hasRole("ADMIN")
                         .requestMatchers("/api/users", "/api/users/**", "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").hasRole("ADMIN")
                         .anyRequest().denyAll())

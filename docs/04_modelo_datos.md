@@ -24,6 +24,9 @@ Flyway incorpora `session_version` mediante `V2__add_user_session_version.sql`, 
 | --- | --- | --- |
 | `id` | `BIGINT` | PK. |
 | `name` | `VARCHAR(100)` | Se guarda recortado y requiere contenido. Índice único sobre `lower(name)`. |
+| `active` | `BOOLEAN` | Valor inicial `true`. Desactivación lógica después de verificar que la categoría no tenga productos activos. |
+
+Flyway incorpora el estado de categoría mediante `V3__add_category_status.sql`. Las categorías existentes quedan activas.
 
 ## `products`
 
@@ -103,6 +106,7 @@ erDiagram
     categories {
         bigint id PK
         varchar name
+        boolean active
     }
     products {
         bigint id PK

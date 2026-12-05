@@ -14,6 +14,8 @@
 | RN-10 | El backend comprueba que la cuenta esté activa y aplica los permisos de `ADMIN` y `VENDEDOR`. Los filtros por autor para el vendedor se aplican en el servidor incluso cuando se consulta una venta por identificador. |
 | RN-11 | Se registra el instante de cada venta y movimiento con `TIMESTAMPTZ`. El dashboard y los filtros por fecha usan el calendario de `America/Lima`. Un rango de fechas incluye el inicio del primer día y excluye el inicio del día siguiente al fin seleccionado. |
 | RN-12 | Debe quedar al menos un `ADMIN` activo al desactivar una cuenta o cambiar un rol. Las modificaciones concurrentes de cuentas se serializan en PostgreSQL. Un cambio de rol, estado o nombre de usuario revoca todas las sesiones anteriores de la cuenta. |
+| RN-13 | Un producto activo pertenece a una categoría activa. Desactivar una categoría requiere desactivar o reasignar explícitamente sus productos activos. Las dos operaciones se coordinan por bloqueo de fila sobre la categoría. |
+| RN-14 | El SKU se guarda recortado y en mayúsculas, es único y permanece fijo tras el alta. El nombre de categoría, ya recortado, es único sin distinguir mayúsculas. Ambos recursos conservan sus referencias cuando cambian de estado. Las escrituras de catálogo protegen el saldo y rechazan campos de stock en el cuerpo. |
 
 ## Criterios para pruebas futuras
 

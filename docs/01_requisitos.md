@@ -17,7 +17,7 @@ La prioridad es validar el registro de ventas, la consistencia del inventario, l
 | ID | Módulo | Requisito |
 | --- | --- | --- |
 | RF-01 | Dashboard | Mostrar importe total, número de ventas confirmadas, evolución diaria y ventas recientes según el alcance del usuario. Mostrar productos activos con stock menor o igual a su mínimo. |
-| RF-02 | Productos | Registrar productos con SKU, nombre, categoría, precio y stock mínimo. Editar los datos del producto con SKU fijo. Crear y renombrar categorías. Buscar por SKU o nombre y filtrar por categoría y estado, según los permisos. Desactivar productos conservando su historial. |
+| RF-02 | Productos | Registrar y editar productos con SKU fijo, nombre, categoría, precio y stock mínimo. Crear, consultar, renombrar y cambiar el estado de categorías. Buscar productos por SKU o nombre y filtrar por categoría, estado y stock bajo. Cambiar el estado de los productos conservando su historial. |
 | RF-03 | Registro de ventas | Seleccionar varios productos activos, indicar cantidades y mostrar los importes antes de confirmar. El backend validará las existencias y los precios, calculará el total y confirmará la operación completa. |
 | RF-04 | Inventario | Consultar stock actual. Registrar entradas y ajustes con motivo. Consultar el historial por producto, fecha y tipo de movimiento, con identificación del usuario responsable. |
 | RF-05 | Historial de ventas | Buscar por identificador de venta, filtrar por fechas y consultar el detalle con los precios aplicados en la confirmación. |
@@ -31,9 +31,9 @@ La prioridad es validar el registro de ventas, la consistencia del inventario, l
 | Consultar indicadores y ventas recientes del dashboard | Todas las ventas | Solo ventas propias |
 | Consultar alertas de stock bajo | Sí | Sí |
 | Consultar y buscar productos | Activos e inactivos | Solo activos |
-| Consultar categorías para filtrar el catálogo | Sí | Sí |
-| Crear, editar y desactivar productos | Sí | — |
-| Crear y renombrar categorías | Sí | — |
+| Consultar categorías del catálogo | Activas e inactivas | Solo activas |
+| Crear, editar y cambiar el estado de productos | Sí | — |
+| Crear, editar y cambiar el estado de categorías | Sí | — |
 | Registrar ventas | Sí | Sí |
 | Consultar existencias | Activos e inactivos | Solo activos |
 | Registrar entradas y ajustes | Sí | — |

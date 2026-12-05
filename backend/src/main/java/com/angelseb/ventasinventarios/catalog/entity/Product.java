@@ -9,11 +9,13 @@ import jakarta.persistence.Table;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.math.BigDecimal;
 import java.util.Locale;
 
 @Entity
+@DynamicUpdate
 @Table(name = "products")
 public class Product {
 
@@ -47,8 +49,16 @@ public class Product {
     }
 
     public Product(Category category, String sku, String name, BigDecimal unitPrice, int minimumStock) {
+        this.sku = normalizeSku(sku);
+        updateDetails(category, name, unitPrice, minimumStock);
+    }
+
+    public static String normalizeSku(String sku) {
+        return sku.strip().toUpperCase(Locale.ROOT);
+    }
+
+    public void updateDetails(Category category, String name, BigDecimal unitPrice, int minimumStock) {
         this.category = category;
-        this.sku = sku.strip().toUpperCase(Locale.ROOT);
         this.name = name;
         this.unitPrice = unitPrice;
         this.minimumStock = minimumStock;
@@ -59,7 +69,11 @@ public class Product {
     }
 
     public void deactivate() {
-        active = false;
+        setActive(false);
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     public Long getId() {

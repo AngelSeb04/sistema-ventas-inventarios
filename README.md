@@ -44,7 +44,7 @@ Desde `backend/`, compilar el JAR y ejecutar las pruebas HTTP que no requieren P
 .\mvnw.cmd verify
 ```
 
-Para ejecutar también las pruebas de persistencia y seguridad por HTTP real, preparar una base de pruebas vacía `ventas_inventarios_test` en PostgreSQL 17 desde una sesión administrativa de `psql`.
+Para ejecutar también las pruebas de persistencia, seguridad y catálogo por HTTP real, preparar una base de pruebas vacía `ventas_inventarios_test` en PostgreSQL 17 desde una sesión administrativa de `psql`.
 
 ```sql
 CREATE DATABASE ventas_inventarios_test OWNER ventas_app;
@@ -56,7 +56,7 @@ Desde `backend/`, con las credenciales locales del usuario de pruebas configurad
 .\mvnw.cmd '-Dpersistence.tests=true' verify
 ```
 
-La suite usa `ventas_inventarios_test` en el puerto `5432` por defecto y puede usar otro puerto con `-Dpersistence.test.port`. Flyway prepara el esquema y Hibernate lo valida. Las pruebas de persistencia revierten sus transacciones y las pruebas HTTP eliminan sus propias cuentas de prueba.
+La suite usa `ventas_inventarios_test` en el puerto `5432` por defecto y puede usar otro puerto con `-Dpersistence.test.port`. Flyway prepara el esquema y Hibernate lo valida. Las pruebas de persistencia revierten sus transacciones y las pruebas HTTP eliminan sus propias filas de prueba.
 
 Desde `frontend/`, instalar las dependencias del archivo de bloqueo y verificar el proyecto.
 
@@ -110,4 +110,22 @@ Después de comprobar el acceso, configurar `BOOTSTRAP_ADMIN_ENABLED=false`, ret
 
 Solo `ADMIN` puede usar `GET /api/users`, `GET /api/users/{id}`, `POST /api/users`, `PUT /api/users/{id}` y `PATCH /api/users/{id}/status`. La lista admite `page` y `size`. El alta recibe `username`, `password` y `role`. La edición recibe `username` y `role`, y el cambio de estado recibe `active`.
 
-**Estado.** Fase 2, paso 2. Backend con autenticación por sesión y gestión de usuarios. La pantalla temporal del frontend sigue siendo una comprobación de conectividad.
+## API de catálogo
+
+`ADMIN` gestiona y consulta el catálogo completo. `VENDEDOR` puede consultar las categorías y los productos activos. El detalle de un recurso fuera de su alcance devuelve `404`. Los cambios requieren la sesión y un token CSRF vigente.
+
+| Método | Ruta | Uso |
+| --- | --- | --- |
+| `GET` | `/api/categories`, `/api/products` | Listados con búsqueda, filtros, paginación y orden. |
+| `GET` | `/api/categories/{id}`, `/api/products/{id}` | Detalle visible para el rol. |
+| `POST` | `/api/categories`, `/api/products` | Alta con respuesta `201`, representación y cabecera `Location`. |
+| `PUT` | `/api/categories/{id}`, `/api/products/{id}` | Edición con respuesta `200`. |
+| `PATCH` | `/api/categories/{id}/status`, `/api/products/{id}/status` | Cambiar estado con `{"active": true}` o `{"active": false}` y respuesta `200`. |
+
+- Los listados reciben `search` y `active` como parámetros opcionales. La búsqueda parcial ignora mayúsculas y minúsculas, y compara el nombre o también el SKU en productos. Usan `page` desde cero, `size` entre 1 y 100 con valor predeterminado 20, y `sort` con el formato `campo,asc` o `campo,desc`. El orden predeterminado es `id,asc`. El cuerpo contiene `items`, `page`, `size` y `totalElements`.
+- Categorías admite ordenar por `id`, `name` y `active`. Para crear o editar, el cuerpo contiene `name`. La respuesta contiene `id`, `name` y `active`.
+- Productos admite `categoryId` y `lowStock=true`. La alerta incluye productos activos de categorías activas con `stockQuantity <= minimumStock`. Admite ordenar por `id`, `name`, `sku`, `unitPrice`, `stockQuantity`, `minimumStock` y `active`.
+- El alta de producto recibe `sku`, `name`, `categoryId`, `unitPrice` y `minimumStock`. La edición recibe `name`, `categoryId`, `unitPrice` y `minimumStock`. El SKU permanece fijo tras el alta. La respuesta incluye `id`, `sku`, `name`, `category`, `unitPrice` como cadena decimal de dos posiciones, `stockQuantity`, `minimumStock`, `active` y `lowStock`.
+- Una escritura con campos no admitidos, como `stockQuantity`, devuelve `400`. Una categoría inactiva bloquea el alta, activación o reasignación de un producto activo. La desactivación de una categoría con productos activos y los duplicados devuelven `409`. Cuando se agota la espera por un bloqueo, el backend revierte la operación y devuelve `503`.
+
+**Estado.** Fase 2, paso 3. Backend con autenticación por sesión, gestión de usuarios y catálogo. La pantalla temporal del frontend funciona como comprobación de conectividad.

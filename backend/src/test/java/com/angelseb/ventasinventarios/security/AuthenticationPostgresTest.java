@@ -1,5 +1,6 @@
 package com.angelseb.ventasinventarios.security;
 
+import com.angelseb.ventasinventarios.testing.ApiBrowser;
 import com.angelseb.ventasinventarios.users.entity.User;
 import com.angelseb.ventasinventarios.users.entity.UserRole;
 import com.angelseb.ventasinventarios.users.repository.UserRepository;
@@ -15,18 +16,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import java.net.CookieManager;
-import java.net.CookiePolicy;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -76,7 +68,7 @@ class AuthenticationPostgresTest {
     @Test
     void logsInWithRealCookiesRotatesSessionAndCsrfAndLogsOut() throws Exception {
         var account = account("seller", UserRole.VENDEDOR, true);
-        try (var browser = new Browser()) {
+        try (var browser = new ApiBrowser(port, json)) {
             expectError(browser.get("/api/auth/me"), 401, "AUTHENTICATION_REQUIRED");
             expectError(browser.formLogin(account.getUsername(), TEST_PASSWORD, null), 403, "INVALID_CSRF");
 
@@ -111,7 +103,7 @@ class AuthenticationPostgresTest {
     void badCredentialsDisabledAndMissingAccountsReturnTheSameError() throws Exception {
         var active = account("active", UserRole.VENDEDOR, true);
         var disabled = account("disabled", UserRole.VENDEDOR, false);
-        try (var browser = new Browser()) {
+        try (var browser = new ApiBrowser(port, json)) {
             var token = browser.csrf();
             var wrong = browser.formLogin(active.getUsername(), "not-the-password", token);
             var inactive = browser.formLogin(disabled.getUsername(), TEST_PASSWORD, token);
@@ -130,7 +122,7 @@ class AuthenticationPostgresTest {
     @Test
     void adminManagesUsersWithValidationAndBcryptWhileSellerHasNoAccess() throws Exception {
         var admin = account("admin", UserRole.ADMIN, true);
-        try (var adminBrowser = login(admin); var sellerBrowser = new Browser()) {
+        try (var adminBrowser = login(admin); var sellerBrowser = new ApiBrowser(port, json)) {
             var token = adminBrowser.csrf();
             String username = prefix + "created";
             var input = Map.of("username", " " + username.toUpperCase(java.util.Locale.ROOT) + " ",
@@ -259,8 +251,8 @@ class AuthenticationPostgresTest {
         return users.save(account);
     }
 
-    private Browser login(User account) throws Exception {
-        var browser = new Browser();
+    private ApiBrowser login(User account) throws Exception {
+        var browser = new ApiBrowser(port, json);
         assertThat(browser.formLogin(account.getUsername(), TEST_PASSWORD, browser.csrf()).statusCode()).isEqualTo(200);
         return browser;
     }
@@ -275,62 +267,5 @@ class AuthenticationPostgresTest {
 
     private static void assertNoSecret(HttpResponse<String> response) {
         assertThat(response.body()).doesNotContain(TEST_PASSWORD, "\"password\"", "passwordHash", "sessionVersion", "$2a$", "$2b$");
-    }
-
-    private record Csrf(String header, String value) {
-    }
-
-    private class Browser implements AutoCloseable {
-        private final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ORIGINAL_SERVER);
-        private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
-
-        Csrf csrf() throws Exception {
-            var response = get("/api/auth/csrf");
-            assertThat(response.statusCode()).isEqualTo(200);
-            assertThat(response.headers().firstValue("Cache-Control")).hasValueSatisfying(value -> assertThat(value).contains("no-store"));
-            JsonNode body = json.readTree(response.body());
-            return new Csrf(body.get("headerName").asString(), body.get("token").asString());
-        }
-
-        String sessionId() {
-            return cookies.getCookieStore().getCookies().stream().filter(cookie -> cookie.getName().equals("JSESSIONID"))
-                    .findFirst().orElseThrow().getValue();
-        }
-
-        HttpResponse<String> get(String path) throws Exception {
-            return send("GET", path, null, null);
-        }
-
-        HttpResponse<String> send(String method, String path, Map<String, ?> body, Csrf token) throws Exception {
-            var request = request(path, token);
-            var publisher = HttpRequest.BodyPublishers.noBody();
-            if (body != null) {
-                request.header("Content-Type", "application/json");
-                publisher = HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body));
-            }
-            return http.send(request.method(method, publisher).build(), HttpResponse.BodyHandlers.ofString());
-        }
-
-        HttpResponse<String> formLogin(String username, String password, Csrf token) throws Exception {
-            String body = "username=" + URLEncoder.encode(username, StandardCharsets.UTF_8)
-                    + "&password=" + URLEncoder.encode(password, StandardCharsets.UTF_8);
-            var request = request("/api/auth/login", token).header("Content-Type", "application/x-www-form-urlencoded")
-                    .POST(HttpRequest.BodyPublishers.ofString(body)).build();
-            return http.send(request, HttpResponse.BodyHandlers.ofString());
-        }
-
-        private HttpRequest.Builder request(String path, Csrf token) {
-            var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                    .timeout(Duration.ofSeconds(10)).header("Accept", "application/json");
-            if (token != null) {
-                request.header(token.header(), token.value());
-            }
-            return request;
-        }
-
-        @Override
-        public void close() {
-            http.close();
-        }
     }
 }
