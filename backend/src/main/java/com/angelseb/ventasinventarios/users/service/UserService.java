@@ -1,6 +1,7 @@
 package com.angelseb.ventasinventarios.users.service;
 
 import com.angelseb.ventasinventarios.common.error.ApiException;
+import com.angelseb.ventasinventarios.common.persistence.PostgresLockTimeout;
 import com.angelseb.ventasinventarios.security.AuthenticatedUser;
 import com.angelseb.ventasinventarios.security.PasswordPolicy;
 import com.angelseb.ventasinventarios.users.dto.UserResponse;
@@ -9,6 +10,7 @@ import com.angelseb.ventasinventarios.users.entity.UserRole;
 import com.angelseb.ventasinventarios.users.repository.UserRepository;
 
 import org.springframework.data.domain.PageRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -27,11 +29,16 @@ public class UserService {
     private final UserRepository users;
     private final PasswordEncoder passwords;
     private final JdbcTemplate jdbc;
+    private final PostgresLockTimeout lockTimeout;
+    private final long lockTimeoutMs;
 
-    public UserService(UserRepository users, PasswordEncoder passwords, JdbcTemplate jdbc) {
+    public UserService(UserRepository users, PasswordEncoder passwords, JdbcTemplate jdbc,
+            PostgresLockTimeout lockTimeout, @Value("${USER_LOCK_TIMEOUT_MS:5000}") long lockTimeoutMs) {
         this.users = users;
         this.passwords = passwords;
         this.jdbc = jdbc;
+        this.lockTimeout = lockTimeout;
+        this.lockTimeoutMs = lockTimeoutMs;
     }
 
     @Transactional(readOnly = true)
@@ -99,6 +106,7 @@ public class UserService {
 
     private void lockUserWrites() {
         // One transaction-scoped lock covers account writes, including first-admin creation.
+        lockTimeout.apply(lockTimeoutMs);
         jdbc.execute("select pg_advisory_xact_lock(20261204, 1)");
     }
 

@@ -45,6 +45,11 @@ public final class ApiBrowser implements AutoCloseable {
         return send("GET", path, null, null);
     }
 
+    public HttpResponse<String> get(String path, String accept) throws Exception {
+        var request = request(path, null).setHeader("Accept", accept).GET().build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
     public HttpResponse<String> send(String method, String path, Map<String, ?> body, Csrf token) throws Exception {
         var request = request(path, token);
         var publisher = HttpRequest.BodyPublishers.noBody();
@@ -56,9 +61,13 @@ public final class ApiBrowser implements AutoCloseable {
     }
 
     public HttpResponse<String> formLogin(String username, String password, Csrf token) throws Exception {
+        return formLogin("/api/auth/login", username, password, token);
+    }
+
+    public HttpResponse<String> formLogin(String path, String username, String password, Csrf token) throws Exception {
         String body = "username=" + URLEncoder.encode(username, StandardCharsets.UTF_8)
                 + "&password=" + URLEncoder.encode(password, StandardCharsets.UTF_8);
-        var request = request("/api/auth/login", token).header("Content-Type", "application/x-www-form-urlencoded")
+        var request = request(path, token).header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(body)).build();
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }

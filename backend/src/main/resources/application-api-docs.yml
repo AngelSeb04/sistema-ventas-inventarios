@@ -1,0 +1,13 @@
+server:
+  address: 127.0.0.1
+
+springdoc:
+  paths-to-match: /api/**
+  default-produces-media-type: application/json
+  override-with-generic-response: false
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    disable-swagger-default-url: true
+    persist-authorization: false

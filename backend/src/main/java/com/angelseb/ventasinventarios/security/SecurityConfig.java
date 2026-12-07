@@ -8,15 +8,19 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
@@ -42,7 +46,7 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users, PasswordEncoder passwords,
-            ObjectMapper json) {
+            ObjectMapper json, Environment environment) {
         var provider = new DaoAuthenticationProvider(username -> users.findByUsername(User.normalizeUsername(username))
                 .map(AuthenticatedUser::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Credenciales no válidas.")));
@@ -54,7 +58,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.csrfTokenRepository(new HttpSessionCsrfTokenRepository()))
                 .sessionManagement(session -> session.sessionFixation(fixation -> fixation.changeSessionId()))
                 .addFilterBefore(new SessionAccountFilter(users), LogoutFilter.class)
-                .authorizeHttpRequests(requests -> requests
+                .authorizeHttpRequests(requests -> {
+                    if (environment.acceptsProfiles(Profiles.of("api-docs"))) {
+                        requests.requestMatchers(HttpMethod.GET, "/docs-login", "/docs-login.js").permitAll();
+                    }
+                    requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
@@ -70,8 +78,17 @@ public class SecurityConfig {
                                 .hasAnyRole("ADMIN", "VENDEDOR")
                         .requestMatchers("/api/users", "/api/users/**", "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").hasRole("ADMIN")
-                        .anyRequest().denyAll())
+                        .anyRequest().denyAll();
+                })
                 .formLogin(form -> form.loginPage("/api/auth/login").loginProcessingUrl("/api/auth/login")
+                        .authenticationDetailsSource(request -> {
+                            String contentType = request.getContentType();
+                            if (request.getQueryString() != null || contentType == null
+                                    || !MediaType.APPLICATION_FORM_URLENCODED_VALUE.equalsIgnoreCase(contentType.split(";", 2)[0].strip())) {
+                                throw new BadCredentialsException("Credenciales no válidas.");
+                            }
+                            return new WebAuthenticationDetails(request);
+                        })
                         .successHandler((request, response, authentication) -> write(json, response, 200,
                                 AuthController.SessionIdentity.from((AuthenticatedUser) authentication.getPrincipal())))
                         .failureHandler((request, response, failure) -> write(json, response, 401,

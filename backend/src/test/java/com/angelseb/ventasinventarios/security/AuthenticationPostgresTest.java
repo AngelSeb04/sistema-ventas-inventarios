@@ -156,6 +156,7 @@ class AuthenticationPostgresTest {
             expectError(sellerBrowser.send("POST", "/api/users", input, sellerBrowser.csrf()), 403, "FORBIDDEN");
             expectError(sellerBrowser.get("/v3/api-docs"), 403, "FORBIDDEN");
             assertThat(adminBrowser.get("/v3/api-docs").statusCode()).isEqualTo(404);
+            assertThat(adminBrowser.get("/swagger-ui/index.html", "text/html").statusCode()).isEqualTo(404);
             var updated = adminBrowser.send("PUT", path, Map.of("username", prefix + "renamed", "role", "ADMIN"), token);
             assertThat(updated.statusCode()).isEqualTo(200);
             assertNoSecret(updated);
