@@ -36,6 +36,7 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 - [Arquitectura](docs/03_arquitectura.md)
 - [Modelo de datos y diagrama entidad-relación](docs/04_modelo_datos.md)
 - [Contrato de integración y matriz de permisos de la API](docs/05_integracion_api.md)
+- [Generar y abrir la demo con datos sintéticos](docs/06_datos_demostracion.md)
 
 ## Instalación y comprobaciones en Windows
 
@@ -69,6 +70,8 @@ npm.cmd run build
 ```
 
 ## Abrir la aplicación local
+
+Para evaluar los módulos con un catálogo, inventario y ventas de ejemplo, sigue la [guía de demostración](docs/06_datos_demostracion.md). La carga es explícita y usa una base PostgreSQL local dedicada.
 
 Con PostgreSQL activo y `backend/.env` configurado, ejecutar el JAR de Spring Boot desde `backend/` después de compilarlo. Maven genera el ejecutable con el sufijo `-exec`.
 
