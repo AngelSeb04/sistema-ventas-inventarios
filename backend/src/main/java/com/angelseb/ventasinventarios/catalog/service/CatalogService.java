@@ -1,6 +1,7 @@
 package com.angelseb.ventasinventarios.catalog.service;
 
-import com.angelseb.ventasinventarios.catalog.dto.CatalogPage;
+import com.angelseb.ventasinventarios.common.web.PageResponse;
+import com.angelseb.ventasinventarios.common.persistence.PostgresLockTimeout;
 import com.angelseb.ventasinventarios.catalog.dto.CatalogRequests.ProductCreate;
 import com.angelseb.ventasinventarios.catalog.dto.CatalogRequests.ProductUpdate;
 import com.angelseb.ventasinventarios.catalog.dto.CategoryResponse;
@@ -12,7 +13,6 @@ import com.angelseb.ventasinventarios.catalog.repository.ProductRepository;
 import com.angelseb.ventasinventarios.common.error.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,21 +28,21 @@ public class CatalogService {
 
     private final CategoryRepository categories;
     private final ProductRepository products;
-    private final JdbcTemplate jdbc;
-    private final String lockTimeout;
+    private final PostgresLockTimeout lockTimeout;
+    private final long lockTimeoutMs;
 
-    public CatalogService(CategoryRepository categories, ProductRepository products, JdbcTemplate jdbc,
+    public CatalogService(CategoryRepository categories, ProductRepository products, PostgresLockTimeout lockTimeout,
             @Value("${CATALOG_LOCK_TIMEOUT_MS:5000}") long lockTimeoutMs) {
         this.categories = categories;
         this.products = products;
-        this.jdbc = jdbc;
-        this.lockTimeout = lockTimeoutMs + "ms";
+        this.lockTimeout = lockTimeout;
+        this.lockTimeoutMs = lockTimeoutMs;
     }
 
-    public CatalogPage<CategoryResponse> listCategories(String term, Boolean active, boolean visibleOnly,
+    public PageResponse<CategoryResponse> listCategories(String term, Boolean active, boolean visibleOnly,
             int page, int size, String sort) {
-        var pageable = CatalogPage.request(page, size, sort, CATEGORY_SORT);
-        return CatalogPage.from(categories.search(term.strip(), active, visibleOnly, pageable).map(CategoryResponse::from));
+        var pageable = PageResponse.request(page, size, sort, CATEGORY_SORT);
+        return PageResponse.from(categories.search(term.strip(), active, visibleOnly, pageable).map(CategoryResponse::from));
     }
 
     public CategoryResponse getCategory(Long id, boolean visibleOnly) {
@@ -76,10 +76,10 @@ public class CatalogService {
         return CategoryResponse.from(category);
     }
 
-    public CatalogPage<ProductResponse> listProducts(String term, Long categoryId, Boolean active, boolean lowStock,
+    public PageResponse<ProductResponse> listProducts(String term, Long categoryId, Boolean active, boolean lowStock,
             boolean visibleOnly, int page, int size, String sort) {
-        var pageable = CatalogPage.request(page, size, sort, PRODUCT_SORT);
-        return CatalogPage.from(products.search(term.strip(), categoryId, active, lowStock, visibleOnly, pageable)
+        var pageable = PageResponse.request(page, size, sort, PRODUCT_SORT);
+        return PageResponse.from(products.search(term.strip(), categoryId, active, lowStock, visibleOnly, pageable)
                 .map(ProductResponse::from));
     }
 
@@ -121,7 +121,7 @@ public class CatalogService {
     }
 
     private void configureLockTimeout() {
-        jdbc.queryForObject("select set_config('lock_timeout', ?, true)", String.class, lockTimeout);
+        lockTimeout.apply(lockTimeoutMs);
     }
 
     private Product lockProduct(Long id) {

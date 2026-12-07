@@ -19,7 +19,7 @@ La prioridad es validar el registro de ventas, la consistencia del inventario, l
 | RF-01 | Dashboard | Mostrar importe total, número de ventas confirmadas, evolución diaria y ventas recientes según el alcance del usuario. Mostrar productos activos con stock menor o igual a su mínimo. |
 | RF-02 | Productos | Registrar y editar productos con SKU fijo, nombre, categoría, precio y stock mínimo. Crear, consultar, renombrar y cambiar el estado de categorías. Buscar productos por SKU o nombre y filtrar por categoría, estado y stock bajo. Cambiar el estado de los productos conservando su historial. |
 | RF-03 | Registro de ventas | Seleccionar varios productos activos, indicar cantidades y mostrar los importes antes de confirmar. El backend validará las existencias y los precios, calculará el total y confirmará la operación completa. |
-| RF-04 | Inventario | Consultar stock actual. Registrar entradas y ajustes con motivo. Consultar el historial por producto, fecha y tipo de movimiento, con identificación del usuario responsable. |
+| RF-04 | Inventario | Consultar stock actual y alertas, registrar entradas y ajustes con motivo, y consultar el detalle e historial paginado por producto, tipo, usuario y fechas. |
 | RF-05 | Historial de ventas | Buscar por identificador de venta, filtrar por fechas y consultar el detalle con los precios aplicados en la confirmación. |
 | RF-06 | Usuarios y seguridad | Iniciar y cerrar sesión. El rol `ADMIN` puede consultar y crear cuentas, editar su nombre de usuario y rol, y activar o desactivar cuentas. Aplicar permisos en el backend y limitar el acceso a ventas según su autor. |
 

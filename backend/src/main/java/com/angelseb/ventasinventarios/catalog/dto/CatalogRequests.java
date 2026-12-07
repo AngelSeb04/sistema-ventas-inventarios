@@ -1,6 +1,6 @@
 package com.angelseb.ventasinventarios.catalog.dto;
 
-import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.angelseb.ventasinventarios.common.web.StrictBody;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
@@ -14,13 +14,6 @@ import java.math.BigDecimal;
 public final class CatalogRequests {
 
     private CatalogRequests() {
-    }
-
-    public interface StrictBody {
-        @JsonAnySetter
-        default void rejectUnknownField(String name, Object value) {
-            throw new IllegalArgumentException("El cuerpo contiene un campo no permitido.");
-        }
     }
 
     public record CategoryInput(@NotBlank @Size(max = 100) String name) implements StrictBody {

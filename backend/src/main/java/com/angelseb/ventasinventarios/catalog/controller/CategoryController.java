@@ -1,6 +1,6 @@
 package com.angelseb.ventasinventarios.catalog.controller;
 
-import com.angelseb.ventasinventarios.catalog.dto.CatalogPage;
+import com.angelseb.ventasinventarios.common.web.PageResponse;
 import com.angelseb.ventasinventarios.catalog.dto.CatalogRequests.CategoryInput;
 import com.angelseb.ventasinventarios.catalog.dto.CatalogRequests.Status;
 import com.angelseb.ventasinventarios.catalog.dto.CategoryResponse;
@@ -39,7 +39,7 @@ class CategoryController {
     }
 
     @GetMapping
-    CatalogPage<CategoryResponse> list(@AuthenticationPrincipal AuthenticatedUser actor,
+    PageResponse<CategoryResponse> list(@AuthenticationPrincipal AuthenticatedUser actor,
             @RequestParam(defaultValue = "") @Size(max = 150) String search,
             @RequestParam(required = false) Boolean active,
             @RequestParam(defaultValue = "0") @Min(0) int page,

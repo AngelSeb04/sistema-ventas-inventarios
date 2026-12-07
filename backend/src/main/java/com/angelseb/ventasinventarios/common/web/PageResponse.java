@@ -1,4 +1,4 @@
-package com.angelseb.ventasinventarios.catalog.dto;
+package com.angelseb.ventasinventarios.common.web;
 
 import com.angelseb.ventasinventarios.common.error.ApiException;
 import org.springframework.data.domain.Page;
@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-public record CatalogPage<T>(List<T> items, int page, int size, long totalElements) {
+public record PageResponse<T>(List<T> items, int page, int size, long totalElements) {
 
-    public static <T> CatalogPage<T> from(Page<T> page) {
-        return new CatalogPage<>(page.getContent(), page.getNumber(), page.getSize(), page.getTotalElements());
+    public static <T> PageResponse<T> from(Page<T> page) {
+        return new PageResponse<>(page.getContent(), page.getNumber(), page.getSize(), page.getTotalElements());
     }
 
     public static PageRequest request(int page, int size, String sort, Set<String> allowedFields) {

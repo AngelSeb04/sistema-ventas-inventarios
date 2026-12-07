@@ -1,6 +1,6 @@
 package com.angelseb.ventasinventarios.catalog.controller;
 
-import com.angelseb.ventasinventarios.catalog.dto.CatalogPage;
+import com.angelseb.ventasinventarios.common.web.PageResponse;
 import com.angelseb.ventasinventarios.catalog.dto.CatalogRequests.ProductCreate;
 import com.angelseb.ventasinventarios.catalog.dto.CatalogRequests.ProductUpdate;
 import com.angelseb.ventasinventarios.catalog.dto.CatalogRequests.Status;
@@ -40,7 +40,7 @@ class ProductController {
     }
 
     @GetMapping
-    CatalogPage<ProductResponse> list(@AuthenticationPrincipal AuthenticatedUser actor,
+    PageResponse<ProductResponse> list(@AuthenticationPrincipal AuthenticatedUser actor,
             @RequestParam(defaultValue = "") @Size(max = 150) String search,
             @RequestParam(required = false) @Positive Long categoryId,
             @RequestParam(required = false) Boolean active,

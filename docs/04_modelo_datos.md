@@ -166,6 +166,8 @@ La búsqueda parcial por nombre, el filtro por tipo de movimiento y la comparaci
 
 `products.stock_quantity` es el saldo operativo para las consultas y la validación de disponibilidad. El historial registra los cambios desde el saldo inicial cero. Para cada producto debe cumplirse `stock_quantity = COALESCE(SUM(quantity_delta), 0)`, sumando sus movimientos confirmados. Cada operación calcula el nuevo saldo bajo bloqueo y guarda el cambio y su movimiento dentro de la misma transacción. Las correcciones de negocio se registran con `ADJUSTMENT`, con motivo y autor.
 
+Cada movimiento conserva sus identificadores de producto y usuario. El historial presenta el SKU y los nombres actuales de esas referencias junto con la cantidad, el tipo, la fecha y el motivo registrados en el movimiento.
+
 La conciliación de saldos se puede verificar con una consulta de solo lectura que compare cada producto con la suma de sus movimientos en una misma instantánea. Una diferencia requiere investigar la operación que la originó. La comprobación del total de una venta, la existencia de sus líneas y la concordancia de importes, cantidades, autoría y movimientos entre tablas se incorpora al servicio transaccional y a las pruebas de integración. Los `CHECK` por fila protegen los valores locales.
 
 ## Evaluación de las seis entidades

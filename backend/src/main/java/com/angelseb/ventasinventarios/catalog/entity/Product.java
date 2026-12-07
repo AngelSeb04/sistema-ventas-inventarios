@@ -100,6 +100,10 @@ public class Product {
         return stockQuantity;
     }
 
+    public void setStockQuantity(int stockQuantity) {
+        this.stockQuantity = stockQuantity;
+    }
+
     public int getMinimumStock() {
         return minimumStock;
     }

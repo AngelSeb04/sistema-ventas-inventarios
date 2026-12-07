@@ -55,6 +55,10 @@ Las escrituras del catálogo aplican `READ COMMITTED`. Editar o activar un produ
 
 En los listados de productos, el repositorio carga la categoría en la consulta paginada mediante `EntityGraph`. El servicio aplica los permisos de visibilidad antes de paginar y utiliza un identificador como desempate al ordenar.
 
+El inventario reutiliza las consultas de existencias del catálogo y el bloqueo pesimista por producto. Las escrituras abren una transacción `READ COMMITTED`, aplican un `lock_timeout` local y leen el saldo bajo bloqueo. El cálculo usa `long` antes de validar el rango de la columna `INTEGER`. `StockLedger` exige una transacción existente para que el saldo y el movimiento se confirmen o reviertan juntos, incluso cuando el futuro servicio de ventas coordine la operación. Cuando se tocan varios productos, el llamador debe bloquearlos por ID ascendente antes de consultar categorías o aplicar movimientos. El flujo de inventario bloquea una sola fila de producto y consulta la categoría sin adquirir otro bloqueo. El flujo de catálogo conserva el orden de producto y luego categoría.
+
+Los movimientos se cargan con su producto y usuario en la consulta paginada. Las fechas del historial delimitan días en `America/Lima`. Para el fin inclusivo se usa un límite exclusivo al inicio del día siguiente.
+
 Este enfoque permite validar el carrito completo de forma uniforme para el volumen previsto de un pequeño negocio. Una colisión de stock o precio devuelve un conflicto de negocio. Antes de adquirir los bloqueos, el backend configurará `lock_timeout` para la transacción actual, con un valor inicial configurable de 5 segundos por intento de adquirir un bloqueo. Si se supera la espera o PostgreSQL aborta por un interbloqueo, se revertirá toda la operación y se devolverá `503`. El mensaje por espera agotada indicará que la operación no se completó y que se puede volver a intentar.
 
 [Bloqueos de fila e interbloqueos en PostgreSQL 17](https://www.postgresql.org/docs/17/explicit-locking.html) · [Aislamiento `READ COMMITTED` en PostgreSQL 17](https://www.postgresql.org/docs/17/transaction-iso.html#XACT-READ-COMMITTED)
