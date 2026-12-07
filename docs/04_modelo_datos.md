@@ -1,6 +1,6 @@
 # 04. Modelo de datos
 
-El modelo propone seis tablas en PostgreSQL 17. Cada tabla tendrá una PK `id` de tipo `BIGINT` generada por identidad. Los campos son obligatorios salvo donde se indique. Las FK serán restrictivas ante eliminaciones, sin borrado en cascada de registros históricos.
+El modelo usa seis tablas de negocio en PostgreSQL 17. Cada tabla tiene una PK `id` de tipo `BIGINT` generada por identidad. Los campos son obligatorios salvo donde se indique. Las FK restringen las eliminaciones para conservar los registros históricos.
 
 Flyway gestiona las tablas, claves, restricciones e índices mediante migraciones versionadas. `V1__create_initial_schema.sql` crea las seis tablas y sus índices. Hibernate valida la correspondencia del esquema con las entidades mediante `spring.jpa.hibernate.ddl-auto=validate`. Flyway mantiene su propio historial técnico de migraciones, separado de las seis entidades de negocio. Las entidades representan los campos `TIMESTAMPTZ` con `Instant`.
 
@@ -78,9 +78,9 @@ El nombre, la categoría, el precio y el stock mínimo pueden editarse. Los camb
 | `occurred_at` | `TIMESTAMPTZ` | Instante del movimiento. Una salida por venta usa el mismo instante que `sold_at`. |
 | `reason` | `VARCHAR(250)` | Admite `NULL`. Obligatorio y con contenido para `ENTRY` y `ADJUSTMENT`. |
 
-Un `CHECK` por tipo exigirá que `ENTRY` tenga variación positiva y que `SALE` tenga variación negativa y una línea asociada. `ADJUSTMENT` admitirá ambos signos. En entradas y ajustes, `sale_item_id` debe ser `NULL`. El servicio asegurará que el movimiento `SALE` use el negativo de `sale_items.quantity` y el mismo usuario de `sales.user_id`. La FK compuesta garantiza la coincidencia del producto y la restricción única limita a una salida por línea. La creación de esa salida es obligatoria en el caso de uso de confirmación.
+Un `CHECK` por tipo exige que `ENTRY` tenga variación positiva y que `SALE` tenga variación negativa y una línea asociada. `ADJUSTMENT` admite ambos signos. En entradas y ajustes, `sale_item_id` debe ser `NULL`. El servicio crea el movimiento `SALE` con el negativo de `sale_items.quantity` y el mismo usuario de `sales.user_id`. La FK compuesta garantiza la coincidencia del producto y la restricción única limita a una salida por línea. La creación de esa salida es obligatoria al confirmar la venta.
 
-Para los importes se comprobará positividad y valor finito en la base. El servicio validará escala y rango antes de guardar, incluida la suma de la venta. El formato de usuario y SKU se normalizará antes de persistir.
+La base exige importes positivos y finitos. El backend valida la escala y el rango al recibir precios y comprueba el rango al calcular los subtotales y el total de la venta. Los nombres de usuario y los SKU se normalizan antes de persistir.
 
 ## Relaciones
 
@@ -146,7 +146,7 @@ erDiagram
 
 La cardinalidad describe ventas confirmadas. Cada venta contiene una o más líneas. Cada línea tiene una salida asociada y un movimiento del inventario puede referir a una línea o quedar sin referencia cuando proviene de una entrada o un ajuste.
 
-## Índices iniciales
+## Índices
 
 Las PK y las restricciones únicas proporcionan índices para los identificadores, SKU, nombre de usuario, nombre de categoría normalizado y claves de línea de venta. El índice de `UNIQUE (sale_id, product_id)` también permite recuperar las líneas de una venta.
 
@@ -160,7 +160,7 @@ Las PK y las restricciones únicas proporcionan índices para los identificadore
 | `inventory_movements` | `(occurred_at DESC, id DESC)` | Consultar el historial general por fecha. |
 | `inventory_movements` | `(user_id)` | Respaldar la FK al usuario responsable. |
 
-La búsqueda parcial por nombre, el filtro por tipo de movimiento y la comparación entre stock actual y mínimo se resolverán con consultas sobre el volumen previsto. La necesidad de más índices se evaluará con los planes de ejecución y datos sintéticos.
+La búsqueda parcial por nombre, el filtro por tipo de movimiento y la comparación entre stock actual y mínimo se resuelven con consultas sin índices específicos para esos filtros.
 
 El historial y el dashboard reutilizan `ix_sales_sold_at` e `ix_sales_user_sold_at` para límites de fecha y orden cronológico, y la PK de `sales` para búsquedas por ID. El índice único de `sale_items (sale_id, product_id)` también sirve para el detalle y la suma de unidades de una página. Los indicadores de catálogo usan un recuento con filtro sobre las filas activas.
 
@@ -172,8 +172,8 @@ Cada movimiento conserva sus identificadores de producto y usuario. El historial
 
 La conciliación de saldos se puede verificar con una consulta de solo lectura que compare cada producto con la suma de sus movimientos en una misma instantánea. Una diferencia requiere investigar la operación que la originó. La comprobación del total de una venta, la existencia de sus líneas y la concordancia de importes, cantidades, autoría y movimientos entre tablas se incorpora al servicio transaccional y a las pruebas de integración. Los `CHECK` por fila protegen los valores locales.
 
-## Evaluación de las seis entidades
+## Alcance del modelo
 
-Las seis tablas cubren el alcance inicial. Un valor en `users.role` representa los dos roles fijos y el dashboard puede derivar sus métricas de ventas y productos. La sesión HTTP se mantiene en el backend y el identificador de la venta sirve para consultar su historial. El inventario corresponde a un almacén y queda representado mediante el saldo por producto y sus movimientos.
+Un valor en `users.role` representa los dos roles fijos y el dashboard deriva sus métricas de ventas y productos. La sesión HTTP se mantiene en el backend y el identificador de la venta sirve para consultar su historial. El inventario corresponde a un almacén y se representa mediante el saldo por producto y sus movimientos.
 
 [Requisitos y permisos](01_requisitos.md) · [Reglas de negocio](02_reglas_negocio.md) · [Arquitectura](03_arquitectura.md)

@@ -17,7 +17,7 @@
 | RN-13 | Un producto activo pertenece a una categoría activa. Desactivar una categoría requiere desactivar o reasignar explícitamente sus productos activos. Las dos operaciones se coordinan por bloqueo de fila sobre la categoría. |
 | RN-14 | El SKU se guarda recortado y en mayúsculas, es único y permanece fijo tras el alta. El nombre de categoría, ya recortado, es único sin distinguir mayúsculas. Ambos recursos conservan sus referencias cuando cambian de estado. Las escrituras de catálogo protegen el saldo y rechazan campos de stock en el cuerpo. |
 
-## Criterios para pruebas futuras
+## Escenarios de verificación
 
 - Con 5 unidades disponibles, dos confirmaciones concurrentes de 4 unidades dejan una venta confirmada, una rechazada por falta de stock y un saldo de 1 unidad, con una sola salida de 4 unidades.
 - Si falla una escritura después de generar el encabezado de una venta, se mantienen los saldos previos y quedan revertidos el encabezado, las líneas y los movimientos de ese intento.

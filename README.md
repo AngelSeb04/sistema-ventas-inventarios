@@ -1,5 +1,7 @@
 # Sistema Web de Gestión de Ventas e Inventarios
 
+[![Estado de integración continua](https://github.com/AngelSeb04/sistema-ventas-inventarios/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AngelSeb04/sistema-ventas-inventarios/actions/workflows/ci.yml?query=branch%3Amain)
+
 Proyecto personal de portafolio de Ingeniería de Sistemas. Simula la operación de una tienda de equipos tecnológicos y accesorios. Lo desarrollé para practicar cómo registrar ventas, mantener las existencias consistentes y consultar el historial de cada operación. Los datos comerciales son sintéticos y los importes se expresan en soles peruanos (PEN).
 
 ## Funcionalidades
@@ -108,4 +110,4 @@ Las pruebas usan el puerto `5432` por defecto. Puedes indicar otro con `-Dpersis
 
 Desde `frontend/`, ejecuta `npm.cmd ci`, `npm.cmd run typecheck`, `npm.cmd run lint` y `npm.cmd run build`.
 
-El workflow ejecuta estas verificaciones en dos trabajos independientes con PostgreSQL 17 temporal para el backend. Se activa con push o pull requests hacia `main` y también de forma manual. Las comprobaciones equivalentes pasaron en local. La primera ejecución en GitHub está pendiente. [Workflow de CI](.github/workflows/ci.yml)
+El workflow ejecuta estas verificaciones en dos trabajos independientes con PostgreSQL 17 temporal para el backend. Se activa con push o pull requests hacia `main` y también de forma manual. Los trabajos de backend y frontend pasaron en la primera ejecución en GitHub. La insignia muestra el estado actual de `main`. [Workflow de CI](.github/workflows/ci.yml) · [Primera ejecución](https://github.com/AngelSeb04/sistema-ventas-inventarios/actions/runs/47887004935)
