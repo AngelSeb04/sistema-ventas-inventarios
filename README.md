@@ -16,7 +16,7 @@ Como proyecto de portafolio, la prioridad es demostrar la integridad de las vent
 | Frontend | Node.js 22.15.1, npm 10.9.2, React 19.3.1, TypeScript 5.9.3, Vite 8.4.1, Tailwind CSS 4.3.5, React Router 7.18.7, Lucide React 1.88.0 y ESLint 10.16.0 |
 | Datos | PostgreSQL 17.5, controlador JDBC 42.7.14 y Flyway 12.11.0 con soporte para PostgreSQL |
 | Desarrollo y control de versiones | Windows, Visual Studio Code, Git y GitHub |
-| Integración continua | GitHub Actions para compilar y ejecutar pruebas en la fase final |
+| Integración continua | GitHub Actions para compilar y ejecutar pruebas |
 
 El diseño propone un monolito modular por capas. El frontend se comunicará con el backend por una API REST con JSON. El backend concentrará las reglas de negocio, los permisos y las transacciones de PostgreSQL.
 
@@ -68,6 +68,15 @@ npm.cmd run typecheck
 npm.cmd run lint
 npm.cmd run build
 ```
+
+## Integración continua
+
+El [workflow de CI](.github/workflows/ci.yml) está configurado para ejecutarse en cada push a `main`, en pull requests hacia `main` y manualmente desde **Actions**. Los trabajos de backend y frontend se ejecutan de forma independiente.
+
+- **Backend.** Java 21 y Maven Wrapper con caché de dependencias. Ejecuta la suite completa, incluidas las pruebas de concurrencia, contra PostgreSQL 17. Cada ejecución usa una base vacía `ventas_inventarios_test` y credenciales sintéticas. Flyway aplica las migraciones y Hibernate valida el esquema.
+- **Frontend.** Node.js 22 y caché de npm. Ejecuta `npm ci`, `npm run typecheck`, `npm run lint` y `npm run build`.
+
+Ambos trabajos se limitan a validar el código y tienen acceso de solo lectura al repositorio.
 
 ## Abrir la aplicación local
 
@@ -129,4 +138,4 @@ java -jar target/ventas-inventarios-0.1.0-exec.jar --spring.profiles.active=api-
 2. Para probar una escritura, ejecuta `GET /api/auth/csrf` en Swagger y copia `token` a `csrfHeader` mediante **Authorize**. El navegador envía por sí mismo la cookie HttpOnly desde ese origen. Deja vacío `sessionCookie`.
 3. Tras cerrar sesión, iniciar otra o expirar la sesión, obtén un token vigente y actualiza `csrfHeader`. Swagger y OpenAPI están deshabilitados por defecto. Activa el perfil solo para el desarrollo local.
 
-**Estado.** Fase 3 completa. Los seis módulos se verificaron con pruebas de navegación, permisos y flujos de trabajo en Chromium sin interfaz y PostgreSQL aislado.
+**Estado.** Fase 4 completa. Los seis módulos se verificaron con pruebas de navegación, permisos y flujos de trabajo en Chromium sin interfaz y PostgreSQL aislado. La primera ejecución del workflow en GitHub está pendiente.
