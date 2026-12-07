@@ -4,7 +4,7 @@ const dayNumber = new Intl.DateTimeFormat(locale, { timeZone, day: '2-digit', mo
 const longDay = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: 'long' })
 
 export const formatCount = new Intl.NumberFormat(locale).format
-export const formatSaleTime = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: 'short', timeStyle: 'short' }).format
+export { formatLimaDateTime as formatSaleTime } from '../../lib/lima-time'
 
 export { formatPen } from '../../lib/money'
 

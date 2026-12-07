@@ -13,7 +13,7 @@ import type { CatalogAction } from './CatalogDialog'
 import { CatalogTable } from './CatalogTable'
 import { CategoryPicker } from './CategoryPicker'
 import type { CatalogKind, CatalogPath, Category, Page, Product } from './catalog-api'
-import { useCatalogQuery } from './useCatalogQuery'
+import { useApiQuery } from '../../api/useApiQuery'
 
 const pageSize = 10
 const sortFields = {
@@ -45,7 +45,7 @@ function CatalogList({ kind, editable }: { kind: CatalogKind; editable: boolean 
   if (categoryId) query.set('categoryId', String(categoryId))
   if (lowStock) query.set('lowStock', 'true')
   const path: CatalogPath = `/api/${kind}?${query}`
-  const { result, refresh } = useCatalogQuery<Page<Product | Category>>(path, 250)
+  const { result, refresh } = useApiQuery<Page<Product | Category>>(path, 250)
   const maxPage = result.status === 'ready' ? Math.max(0, Math.ceil(result.data.totalElements / pageSize) - 1) : page
 
   useEffect(() => {

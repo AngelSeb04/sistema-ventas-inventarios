@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ApiError, apiRequest } from '../../api/client'
-import { useAuth } from '../auth/auth-context'
-import type { CatalogPath } from './catalog-api'
+import { ApiError, apiRequest } from './client'
+import type { ApiPath } from './client'
+import { useAuth } from '../features/auth/auth-context'
 
-type QueryResult<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; message: string }
+export type QueryResult<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; message: string }
 
-export function useCatalogQuery<T>(path: CatalogPath | null, delay = 0) {
+export function useApiQuery<T>(path: ApiPath | null, delay = 0) {
   const { revalidateSession } = useAuth()
   const [revision, setRevision] = useState(0)
   const [result, setResult] = useState<{ key: string; value: QueryResult<T> }>()

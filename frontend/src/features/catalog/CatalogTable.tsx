@@ -1,7 +1,7 @@
 import { Pencil, Power } from 'lucide-react'
 import { formatPen } from '../../lib/money'
 import type { CatalogAction } from './CatalogDialog'
-import { StatusLabel } from './CatalogDialog'
+import { StatusLabel } from '../../components/ui/StatusLabel'
 import type { CatalogKind, Category, Product } from './catalog-api'
 
 const productHeaders = ['Producto / SKU', 'Categoría', 'Precio', 'Existencias', 'Stock mínimo', 'Estado']

@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/Button'
 import { Feedback, LoadingStatus } from '../../components/ui/Feedback'
 import { Pagination } from '../../components/ui/Pagination'
 import type { Category, CatalogPath, Page } from './catalog-api'
-import { useCatalogQuery } from './useCatalogQuery'
+import { useApiQuery } from '../../api/useApiQuery'
 
 const size = 8
 
@@ -25,12 +25,12 @@ export function CategoryPicker({ label, value, initialCategory, select, activeOn
   const [page, setPage] = useState(0)
   const [lastChoice, setLastChoice] = useState<Category>()
   const cached = [lastChoice, initialCategory].find(category => category && category.id === value)
-  const { result: detail } = useCatalogQuery<Category>(value && !cached ? `/api/categories/${value}` : null)
+  const { result: detail } = useApiQuery<Category>(value && !cached ? `/api/categories/${value}` : null)
   const category = cached ?? (detail.status === 'ready' ? detail.data : undefined)
   const options = new URLSearchParams({ page: String(page), size: String(size), sort: 'name,asc', search: search.trim() })
   if (activeOnly) options.set('active', 'true')
   const path: CatalogPath = `/api/categories?${options}`
-  const { result, refresh } = useCatalogQuery<Page<Category>>(open ? path : null, 250)
+  const { result, refresh } = useApiQuery<Page<Category>>(open ? path : null, 250)
 
   function choose(option: Category | undefined) {
     setLastChoice(option)

@@ -5,28 +5,18 @@ import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { Feedback, LoadingStatus } from '../../components/ui/Feedback'
 import { TextField } from '../../components/ui/TextField'
+import { StatusLabel } from '../../components/ui/StatusLabel'
 import { formatPen } from '../../lib/money'
 import { CategoryPicker } from './CategoryPicker'
 import type { CatalogKind, Category, Product } from './catalog-api'
 import { isProduct, normalizePrice, saveCategory, saveProduct, setCatalogStatus } from './catalog-api'
-import { useCatalogQuery } from './useCatalogQuery'
-import { useCatalogWrite } from './useCatalogWrite'
+import { useApiQuery } from '../../api/useApiQuery'
+import { useApiWrite } from '../../api/useApiWrite'
 
 export type CatalogAction =
   | { type: 'create' }
   | { type: 'edit' | 'view'; id: number }
   | { type: 'status'; item: Product | Category }
-
-export function StatusLabel({ active }: { active: boolean }) {
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-      active ? 'bg-teal-50 text-teal-800' : 'bg-slate-100 text-slate-700'
-    }`}>
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {active ? 'Activo' : 'Inactivo'}
-    </span>
-  )
-}
 
 function Details({ item }: { item: Product | Category }) {
   const fields = 'sku' in item ? [
@@ -48,7 +38,9 @@ function Details({ item }: { item: Product | Category }) {
   )
 }
 
-type Writer = ReturnType<typeof useCatalogWrite>
+const errorFields = { SKU_TAKEN: 'sku', CATEGORY_NAME_TAKEN: 'name', CATEGORY_INACTIVE: 'categoryId' }
+
+type Writer = ReturnType<typeof useApiWrite>
 type Saved = (message: string) => void
 
 function readText(value: FormDataEntryValue | null): string {
@@ -155,9 +147,9 @@ export function CatalogDialog({ kind, action, close, saved }: {
 }) {
   const product = kind === 'products'
   const resource = product ? 'producto' : 'categoría'
-  const write = useCatalogWrite()
+  const write = useApiWrite({ errorFields })
   const id = 'id' in action ? action.id : undefined
-  const { result, refresh } = useCatalogQuery<Product | Category>(id === undefined ? null : `/api/${kind}/${id}`)
+  const { result, refresh } = useApiQuery<Product | Category>(id === undefined ? null : `/api/${kind}/${id}`)
   const item = result.status === 'ready' ? result.data : undefined
   const title = action.type === 'status'
     ? `${action.item.active ? 'Desactivar' : 'Activar'} ${resource}`

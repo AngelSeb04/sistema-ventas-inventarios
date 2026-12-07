@@ -27,7 +27,7 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 | Ruta | Contenido previsto |
 | --- | --- |
 | `backend/` | Aplicación Spring Boot en `com.angelseb.ventasinventarios`, Maven Wrapper, migraciones Flyway, autenticación por sesión, API de usuarios y pruebas. |
-| `frontend/` | Aplicación React con TypeScript. Incluye login, sesión, navegación por rol, dashboard y catálogo operativo. |
+| `frontend/` | Aplicación React con TypeScript. Incluye login, sesión, navegación por rol, dashboard, catálogo e inventario. |
 | `database/` | Recursos auxiliares de base de datos. Las migraciones de Flyway se integrarán en `backend/`. |
 | `docs/` | Documentación de requisitos y diseño técnico. |
 
@@ -86,7 +86,9 @@ Abre [la aplicación](http://127.0.0.1:5173/) e inicia sesión con una cuenta ac
 
 En el dashboard, `ADMIN` consulta las ventas generales y `VENDEDOR` sus propias ventas. Ambos roles ven los indicadores del catálogo activo. Los importes se muestran en PEN y las fechas corresponden a Lima. El gráfico permite abrir una tabla con los valores diarios exactos. El acceso de stock bajo dirige a `/productos?lowStock=true`.
 
-En **Productos y categorías**, `ADMIN` puede registrar, editar y cambiar el estado de ambos recursos. `VENDEDOR` consulta el catálogo activo. Las pestañas conservan la búsqueda, los filtros, el orden y la página en la URL mientras se navega por el historial. Las existencias se consultan en el catálogo y se actualizan desde Inventario. Nueva venta, Historial, Inventario y Usuarios muestran por ahora vistas temporales.
+En **Productos y categorías**, `ADMIN` puede registrar, editar y cambiar el estado de ambos recursos. `VENDEDOR` consulta el catálogo activo. Las pestañas conservan la búsqueda, los filtros, el orden y la página en la URL mientras se navega por el historial.
+
+En **Inventario**, `ADMIN` consulta existencias, registra entradas y ajustes con motivo, y filtra el historial por producto, responsable, tipo y fecha de Lima. La confirmación muestra un saldo estimado. Tras guardar, se consulta el saldo actualizado en el servidor. Si se pierde la conexión al confirmar, revisa **Movimientos** antes de repetir la operación. Nueva venta, Historial de ventas y Usuarios muestran por ahora vistas temporales.
 
 ## Configuración local de PostgreSQL
 
@@ -118,4 +120,4 @@ java -jar target/ventas-inventarios-0.1.0-exec.jar --spring.profiles.active=api-
 2. Para probar una escritura, ejecuta `GET /api/auth/csrf` en Swagger y copia `token` a `csrfHeader` mediante **Authorize**. El navegador envía por sí mismo la cookie HttpOnly desde ese origen. Deja vacío `sessionCookie`.
 3. Tras cerrar sesión, iniciar otra o expirar la sesión, obtén un token vigente y actualiza `csrfHeader`. Swagger y OpenAPI están deshabilitados por defecto. Activa el perfil solo para el desarrollo local.
 
-**Estado.** Fase 3, paso 3. Dashboard y catálogo integrados con el backend, con autenticación y navegación por rol.
+**Estado.** Fase 3, paso 4. Dashboard, catálogo e inventario integrados con el backend, con autenticación y navegación por rol.

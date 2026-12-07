@@ -1,4 +1,4 @@
-type ApiPath = `/api/${string}`
+export type ApiPath = `/api/${string}`
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'

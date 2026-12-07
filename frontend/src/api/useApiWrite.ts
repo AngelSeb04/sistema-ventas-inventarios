@@ -1,30 +1,28 @@
 import { useRef, useState } from 'react'
-import { ApiError, clearCsrf, getCsrf } from '../../api/client'
-import { useAuth } from '../auth/auth-context'
-import { readSession } from '../auth/session-api'
+import { ApiError, clearCsrf, getCsrf } from './client'
+import { useAuth } from '../features/auth/auth-context'
+import { readSession } from '../features/auth/session-api'
 
-const errorFields: Record<string, string> = {
-  SKU_TAKEN: 'sku',
-  CATEGORY_NAME_TAKEN: 'name',
-  CATEGORY_INACTIVE: 'categoryId',
-}
-
-export function useCatalogWrite() {
+export function useApiWrite({ errorFields = {}, describeError }: {
+  errorFields?: Record<string, string>
+  describeError?: (error: ApiError) => string | undefined
+} = {}) {
   const { revalidateSession } = useAuth()
   const pending = useRef(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
+  const [failure, setFailure] = useState<ApiError>()
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  async function submit(operation: () => Promise<unknown>, done: () => void) {
+  async function submit<T>(operation: () => Promise<T>, done: (data: T) => void) {
     if (pending.current) return
     pending.current = true
     setBusy(true)
     setMessage(undefined)
+    setFailure(undefined)
     setErrors({})
     try {
-      await operation()
-      done()
+      done(await operation())
     } catch (error) {
       let failure = error
       if (error instanceof ApiError && error.kind === 'csrf') {
@@ -40,7 +38,8 @@ export function useCatalogWrite() {
         if (failure.kind === 'session') revalidateSession()
         const field = errorFields[failure.code ?? '']
         setErrors(field ? { ...failure.fieldErrors, [field]: failure.message } : { ...failure.fieldErrors })
-        setMessage(failure.message)
+        setFailure(failure)
+        setMessage(describeError?.(failure) ?? failure.message)
       } else {
         setMessage('No se pudo completar el cambio.')
       }
@@ -50,5 +49,11 @@ export function useCatalogWrite() {
     }
   }
 
-  return { busy, message, errors, setErrors, submit }
+  function clearFeedback() {
+    setMessage(undefined)
+    setFailure(undefined)
+    setErrors({})
+  }
+
+  return { busy, message, failure, errors, setErrors, submit, clearFeedback }
 }

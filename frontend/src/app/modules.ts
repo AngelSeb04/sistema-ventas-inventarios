@@ -15,6 +15,7 @@ const bothRoles = ['ADMIN', 'VENDEDOR'] as const
 export const dashboardPath = '/dashboard'
 export const newSalePath = '/ventas/nueva'
 export const productsPath = '/productos'
+export const inventoryPath = '/inventario'
 export const salesHistoryPath = '/ventas/historial'
 
 export const modules: readonly AppModule[] = [
@@ -26,7 +27,7 @@ export const modules: readonly AppModule[] = [
   { path: productsPath, title: 'Productos y categorías', icon: PackageSearch, roles: bothRoles,
     description: 'Consulta y administra el catálogo de productos y categorías.',
     sellerDescription: 'Consulta los productos y categorías activos del catálogo.' },
-  { path: '/inventario', title: 'Inventario', icon: Boxes, roles: ['ADMIN'],
+  { path: inventoryPath, title: 'Inventario', icon: Boxes, roles: ['ADMIN'],
     description: 'Consulta existencias, entradas, ajustes y movimientos.' },
   { path: salesHistoryPath, title: 'Historial de ventas', icon: ClipboardList, roles: bothRoles,
     description: 'Consulta todas las ventas registradas y su detalle.',
