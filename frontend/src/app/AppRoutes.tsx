@@ -3,6 +3,7 @@ import { Button } from '../components/ui/Button'
 import { Feedback, LoadingStatus } from '../components/ui/Feedback'
 import { LoginPage } from '../features/auth/LoginPage'
 import { useAuth } from '../features/auth/auth-context'
+import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { AppLayout } from '../layouts/AppLayout'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { WorkspaceNotice, WorkspacePage } from '../pages/WorkspacePage'
@@ -47,12 +48,13 @@ export function AppRoutes() {
           const description = identity.role === 'VENDEDOR'
             ? module.sellerDescription ?? module.description
             : module.description
+          const page = module.path === dashboardPath
+            ? <DashboardPage key={`${identity.id}:${identity.role}`} role={identity.role} />
+            : <WorkspacePage title={module.title} icon={module.icon} description={description} />
           return (
             <Route
               key={module.path} path={module.path}
-              element={module.roles.includes(identity.role)
-                ? <WorkspacePage title={module.title} icon={module.icon} description={description} />
-                : <WorkspaceNotice forbidden />}
+              element={module.roles.includes(identity.role) ? page : <WorkspaceNotice forbidden />}
             />
           )
         })}

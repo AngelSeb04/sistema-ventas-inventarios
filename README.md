@@ -27,7 +27,7 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 | Ruta | Contenido previsto |
 | --- | --- |
 | `backend/` | Aplicación Spring Boot en `com.angelseb.ventasinventarios`, Maven Wrapper, migraciones Flyway, autenticación por sesión, API de usuarios y pruebas. |
-| `frontend/` | Aplicación React con TypeScript. Incluye login, sesión, navegación por rol y vistas temporales de los módulos. |
+| `frontend/` | Aplicación React con TypeScript. Incluye login, sesión, navegación por rol y dashboard operativo. |
 | `database/` | Recursos auxiliares de base de datos. Las migraciones de Flyway se integrarán en `backend/`. |
 | `docs/` | Documentación de requisitos y diseño técnico. |
 
@@ -84,7 +84,7 @@ npm.cmd run dev
 
 Abre [la aplicación](http://127.0.0.1:5173/) e inicia sesión con una cuenta activa del backend. Si la instalación todavía no tiene una cuenta, sigue el procedimiento de creación del primer administrador. Vite dirige las solicitudes `/api` a `http://127.0.0.1:8080` por defecto. Si el backend escucha en otro puerto, define `BACKEND_URL` al iniciar Vite.
 
-Puedes recargar el dashboard para comprobar que conserva la sesión y usar **Cerrar sesión** para volver al login. Una cuenta `VENDEDOR` ve Dashboard, Nueva venta, Productos y categorías e Historial de ventas. Si abre directamente `/inventario` o `/usuarios`, verá un mensaje de acceso restringido. Los módulos muestran por ahora una vista temporal.
+En el dashboard, `ADMIN` consulta las ventas generales y `VENDEDOR` sus propias ventas. Ambos roles ven los indicadores del catálogo activo. Los importes se muestran en PEN y las fechas corresponden a Lima. El gráfico permite abrir una tabla con los valores diarios exactos. El acceso de stock bajo dirige a `/productos?lowStock=true`. Nueva venta, Productos, Historial, Inventario y Usuarios muestran por ahora vistas temporales.
 
 ## Configuración local de PostgreSQL
 
@@ -116,4 +116,4 @@ java -jar target/ventas-inventarios-0.1.0-exec.jar --spring.profiles.active=api-
 2. Para probar una escritura, ejecuta `GET /api/auth/csrf` en Swagger y copia `token` a `csrfHeader` mediante **Authorize**. El navegador envía por sí mismo la cookie HttpOnly desde ese origen. Deja vacío `sessionCookie`.
 3. Tras cerrar sesión, iniciar otra o expirar la sesión, obtén un token vigente y actualiza `csrfHeader`. Swagger y OpenAPI están deshabilitados por defecto. Activa el perfil solo para el desarrollo local.
 
-**Estado.** Fase 3, paso 1. Base visual, autenticación y navegación por rol integradas con el backend.
+**Estado.** Fase 3, paso 2. Dashboard operativo, autenticación y navegación por rol integrados con el backend.

@@ -13,19 +13,22 @@ interface AppModule {
 
 const bothRoles = ['ADMIN', 'VENDEDOR'] as const
 export const dashboardPath = '/dashboard'
+export const newSalePath = '/ventas/nueva'
+export const productsPath = '/productos'
+export const salesHistoryPath = '/ventas/historial'
 
 export const modules: readonly AppModule[] = [
   { path: dashboardPath, title: 'Dashboard', icon: ChartNoAxesCombined, roles: bothRoles,
     description: 'Consulta los indicadores comerciales y las alertas de stock.',
     sellerDescription: 'Consulta los indicadores de tus ventas y las alertas de stock.' },
-  { path: '/ventas/nueva', title: 'Nueva venta', icon: ShoppingCart, roles: bothRoles,
+  { path: newSalePath, title: 'Nueva venta', icon: ShoppingCart, roles: bothRoles,
     description: 'Selecciona productos y registra una venta.' },
-  { path: '/productos', title: 'Productos y categorías', icon: PackageSearch, roles: bothRoles,
+  { path: productsPath, title: 'Productos y categorías', icon: PackageSearch, roles: bothRoles,
     description: 'Consulta y administra el catálogo de productos y categorías.',
     sellerDescription: 'Consulta los productos y categorías activos del catálogo.' },
   { path: '/inventario', title: 'Inventario', icon: Boxes, roles: ['ADMIN'],
     description: 'Consulta existencias, entradas, ajustes y movimientos.' },
-  { path: '/ventas/historial', title: 'Historial de ventas', icon: ClipboardList, roles: bothRoles,
+  { path: salesHistoryPath, title: 'Historial de ventas', icon: ClipboardList, roles: bothRoles,
     description: 'Consulta todas las ventas registradas y su detalle.',
     sellerDescription: 'Consulta el historial y el detalle de tus propias ventas.' },
   { path: '/usuarios', title: 'Usuarios', icon: UsersRound, roles: ['ADMIN'],

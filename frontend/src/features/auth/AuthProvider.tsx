@@ -54,6 +54,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     void checkSession()
   }
 
+  const revalidateSession = useCallback(() => { void checkSession() }, [checkSession])
+
   async function signIn(credentials: LoginCredentials) {
     if (changingSession.current) return
     changingSession.current = true
@@ -98,5 +100,5 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }
 
-  return <AuthContext value={{ session, signIn, signOut, retrySession }}>{children}</AuthContext>
+  return <AuthContext value={{ session, signIn, signOut, retrySession, revalidateSession }}>{children}</AuthContext>
 }
