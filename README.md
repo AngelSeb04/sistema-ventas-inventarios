@@ -126,4 +126,4 @@ java -jar target/ventas-inventarios-0.1.0-exec.jar --spring.profiles.active=api-
 2. Para probar una escritura, ejecuta `GET /api/auth/csrf` en Swagger y copia `token` a `csrfHeader` mediante **Authorize**. El navegador envía por sí mismo la cookie HttpOnly desde ese origen. Deja vacío `sessionCookie`.
 3. Tras cerrar sesión, iniciar otra o expirar la sesión, obtén un token vigente y actualiza `csrfHeader`. Swagger y OpenAPI están deshabilitados por defecto. Activa el perfil solo para el desarrollo local.
 
-**Estado.** Fase 3, paso 6. Historial de ventas y gestión de usuarios integrados con el backend.
+**Estado.** Fase 3 completa. Los seis módulos se verificaron con pruebas de navegación, permisos y flujos de trabajo en Chromium sin interfaz y PostgreSQL aislado.

@@ -36,7 +36,8 @@ body {
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.button:disabled { cursor: wait; opacity: 0.72; }
+.button:disabled { cursor: not-allowed; opacity: 0.72; }
+.button[aria-busy="true"]:disabled { cursor: wait; }
 .button-primary { color: white; background: #0f766e; box-shadow: 0 2px 4px #0f172a12; }
 .button-primary:not(:disabled):hover { background: #115e59; }
 .button-secondary { color: #334155; background: white; border-color: #cbd5e1; }

@@ -8,6 +8,7 @@ import { PagedResults } from '../../components/ui/PagedResults'
 import { SelectField } from '../../components/ui/SelectField'
 import { StatusLabel } from '../../components/ui/StatusLabel'
 import { TextField } from '../../components/ui/TextField'
+import { ScrollableTable } from '../../components/ui/ScrollableTable'
 import { formatLimaDateTime } from '../../lib/lima-time'
 import { useAuth } from '../auth/auth-context'
 import type { SessionIdentity } from '../auth/session-api'
@@ -23,7 +24,7 @@ const headings = ['Usuario', 'Rol', 'Estado', 'Creación (Lima)', 'Acciones']
 function UserTable({ users, self, open }: { users: UserAccount[]; self: number; open: (action: UserAction) => void }) {
   if (!users.length) return <p className="border-t border-slate-100 px-5 py-7 text-sm text-slate-600">No hay coincidencias en esta página.</p>
   return (
-    <div role="region" aria-label="Listado de usuarios" tabIndex={0} className="overflow-x-auto focus-visible:outline-offset-[-3px]">
+    <ScrollableTable label="Listado de usuarios">
       <table className="w-full min-w-[39rem] text-left text-sm">
         <caption className="sr-only">Tabla de usuarios</caption>
         <thead className="border-y border-slate-200 bg-canvas text-xs text-slate-600">
@@ -61,7 +62,7 @@ function UserTable({ users, self, open }: { users: UserAccount[]; self: number; 
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollableTable>
   )
 }
 
@@ -131,7 +132,12 @@ export function UsersPage({ identity }: { identity: SessionIdentity }) {
                 <option value="">Todos los estados</option><option value="true">Activos</option><option value="false">Inactivos</option>
               </SelectField>
             </div>
-            <p id="users-search-scope" className="text-sm text-slate-600">La búsqueda y los filtros se aplican a la página actual.</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p id="users-search-scope" className="text-sm text-slate-600">La búsqueda y los filtros se aplican a la página actual.</p>
+              {(search || role || active) && <button type="button"
+                className="min-h-8 cursor-pointer rounded text-sm font-semibold text-teal-800 hover:underline"
+                onClick={() => { setSearch(''); setRole(''); setActive('') }}>Limpiar filtros</button>}
+            </div>
           </div>
         </div>
         <PagedResults label="usuarios" result={result} refresh={refresh} changePage={changePage}

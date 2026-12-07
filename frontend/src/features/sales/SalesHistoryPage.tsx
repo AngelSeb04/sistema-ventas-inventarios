@@ -7,6 +7,7 @@ import { Feedback, LoadingStatus } from '../../components/ui/Feedback'
 import { PagedResults } from '../../components/ui/PagedResults'
 import { SortSelect } from '../../components/ui/SortSelect'
 import { TextField } from '../../components/ui/TextField'
+import { ScrollableTable } from '../../components/ui/ScrollableTable'
 import { formatLimaDateTime, readDateParam } from '../../lib/lima-time'
 import { formatPen } from '../../lib/money'
 import type { Role } from '../auth/session-api'
@@ -28,7 +29,7 @@ function readSaleId(value: string | null) {
 
 function HistoryTable({ sales, open }: { sales: SaleSummary[]; open: (id: number) => void }) {
   return (
-    <div role="region" aria-label="Listado de ventas" tabIndex={0} className="overflow-x-auto focus-visible:outline-offset-[-3px]">
+    <ScrollableTable label="Listado de ventas">
       <table className="w-full min-w-[35rem] text-left text-sm">
         <caption className="sr-only">Tabla del historial de ventas</caption>
         <thead className="border-y border-slate-200 bg-canvas text-xs text-slate-600">
@@ -53,7 +54,7 @@ function HistoryTable({ sales, open }: { sales: SaleSummary[]; open: (id: number
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollableTable>
   )
 }
 

@@ -1,25 +1,6 @@
 import { ArrowLeft, LockKeyhole, MapPinOff } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { dashboardPath } from '../app/modules'
-
-export function WorkspacePage({ title, description, icon: Icon }: {
-  title: string
-  description: string
-  icon: LucideIcon
-}) {
-  return (
-    <>
-      <h1 className="page-title">{title}</h1>
-      <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">{description}</p>
-      <section className="empty-panel mt-7" aria-labelledby="module-status">
-        <span className="empty-icon"><Icon size={26} strokeWidth={1.7} aria-hidden="true" /></span>
-        <h2 id="module-status" className="mt-5 text-lg font-semibold text-ink">Módulo pendiente</h2>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">Esta pantalla estará disponible en una siguiente etapa.</p>
-      </section>
-    </>
-  )
-}
 
 export function WorkspaceNotice({ forbidden = false }: { forbidden?: boolean }) {
   const Icon = forbidden ? LockKeyhole : MapPinOff

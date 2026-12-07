@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button'
 import { Feedback, LoadingStatus } from '../../components/ui/Feedback'
 import { SelectField } from '../../components/ui/SelectField'
 import { StatusLabel } from '../../components/ui/StatusLabel'
+import { ScrollableTable } from '../../components/ui/ScrollableTable'
 import { TextField } from '../../components/ui/TextField'
 import { CategoryPicker } from '../catalog/CategoryPicker'
 import type { Page, Product } from '../catalog/catalog-api'
@@ -36,8 +37,7 @@ function Availability({ product }: { product: Product }) {
 
 function StockTable({ items, open }: { items: Product[]; open: (action: StockAction) => void }) {
   return (
-    <div role="region" aria-label="Existencias de productos" tabIndex={0}
-      className="overflow-x-auto focus-visible:outline-offset-[-3px]">
+    <ScrollableTable label="Existencias de productos">
       <table className="w-full min-w-[49rem] text-left text-sm">
         <caption className="sr-only">Tabla de existencias</caption>
         <thead className="border-y border-slate-200 bg-canvas text-xs text-slate-600">
@@ -76,7 +76,7 @@ function StockTable({ items, open }: { items: Product[]; open: (action: StockAct
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollableTable>
   )
 }
 

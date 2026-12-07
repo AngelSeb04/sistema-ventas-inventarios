@@ -1,4 +1,5 @@
 import { ReceiptText } from 'lucide-react'
+import { ScrollableTable } from '../../components/ui/ScrollableTable'
 import type { RecentSale } from './dashboard-api'
 import { formatCount, formatPen, formatSaleTime } from './format'
 
@@ -15,8 +16,7 @@ export function RecentSales({ sales, ownSales }: { sales: RecentSale[]; ownSales
           {ownSales ? 'Aún no tienes ventas registradas.' : 'Aún no hay ventas registradas.'}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-b-2xl focus-visible:outline-offset-[-3px]"
-          role="region" aria-labelledby="recent-sales-title" tabIndex={0}>
+        <ScrollableTable className="rounded-b-2xl" labelledBy="recent-sales-title">
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead className="border-y border-slate-100 bg-canvas text-xs font-medium text-slate-600">
               <tr>
@@ -41,7 +41,7 @@ export function RecentSales({ sales, ownSales }: { sales: RecentSale[]; ownSales
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       )}
     </section>
   )

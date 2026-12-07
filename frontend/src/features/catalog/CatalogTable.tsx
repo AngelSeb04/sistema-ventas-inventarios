@@ -2,6 +2,7 @@ import { Pencil, Power } from 'lucide-react'
 import { formatPen } from '../../lib/money'
 import type { CatalogAction } from './CatalogDialog'
 import { StatusLabel } from '../../components/ui/StatusLabel'
+import { ScrollableTable } from '../../components/ui/ScrollableTable'
 import type { CatalogKind, Category, Product } from './catalog-api'
 
 const productHeaders = ['Producto / SKU', 'Categoría', 'Precio', 'Existencias', 'Stock mínimo', 'Estado']
@@ -18,7 +19,7 @@ export function CatalogTable({ kind, items, editable, open }: {
   const label = isProduct ? 'Tabla de productos' : 'Tabla de categorías'
 
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto focus-visible:outline-offset-[-3px]">
+    <ScrollableTable label={label}>
       <table className={`w-full text-left text-sm ${isProduct ? 'min-w-[48rem]' : 'min-w-[19rem]'}`}>
         <caption className="sr-only">{label}</caption>
         <thead className="border-y border-slate-200 bg-canvas text-xs text-slate-600">
@@ -70,6 +71,6 @@ export function CatalogTable({ kind, items, editable, open }: {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollableTable>
   )
 }

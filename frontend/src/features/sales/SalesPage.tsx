@@ -32,12 +32,17 @@ export function SalesPage({ userId }: { userId: number }) {
   const [lines, setLines] = useState<CartLine[]>([])
   const [review, setReview] = useState<SaleReview>()
   const [receipt, setReceipt] = useState<{ sale: ConfirmedSale; estimated: SaleReview }>()
-  const [acknowledging, setAcknowledging] = useState(false)
+  const [acknowledging, setAcknowledging] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
   const [syncProblem, setSyncProblem] = useState<string>()
   const syncRequest = useRef<AbortController | null>(null)
   const receiptHeading = useRef<HTMLDivElement>(null)
-  const guard = useSaleGuard(userId)
+  const discardResolvedCart = useCallback(() => {
+    setLines([])
+    setReview(undefined)
+    setSyncProblem(undefined)
+  }, [])
+  const guard = useSaleGuard(userId, discardResolvedCart)
   const write = useApiWrite()
 
   const updateVisibleCartProducts = useCallback((response: Page<Product>) => {
@@ -137,14 +142,15 @@ export function SalesPage({ userId }: { userId: number }) {
   function confirm() {
     if (!review || write.busy || write.failure || total === undefined || maxExceeded || !guard.begin()) return
     void write.submit(() => registerSale(review.items), sale => {
-      guard.clear()
+      guard.settle(true)
       setReceipt({ sale, estimated: review })
       setReview(undefined)
       setLines([])
       refresh()
     }, error => {
-      if (isDefinitiveRejection(error)) guard.clear()
-      else setReview(undefined)
+      const definitive = isDefinitiveRejection(error)
+      guard.settle(definitive)
+      if (!definitive) setReview(undefined)
     })
   }
 
@@ -171,7 +177,7 @@ export function SalesPage({ userId }: { userId: number }) {
             <Feedback message="El resultado de la última venta está pendiente de verificación. Consulta el historial de ventas antes de repetir la operación." />
             <div className="flex flex-wrap gap-2">
               <Link to={salesHistoryPath} className="button button-secondary">Ver historial de ventas</Link>
-              <Button onClick={() => setAcknowledging(true)}>Ya revisé las ventas</Button>
+              <Button onClick={() => setAcknowledging(guard.marker)}>Ya revisé las ventas</Button>
             </div>
           </div>
         )}
@@ -193,20 +199,19 @@ export function SalesPage({ userId }: { userId: number }) {
           back={backToCart} confirm={confirm} />
       )}
       {acknowledging && (
-        <Dialog title="Resolver venta pendiente" close={() => setAcknowledging(false)} busy={false}>
+        <Dialog title="Resolver venta pendiente" close={() => setAcknowledging(null)} busy={false}>
           <p className="text-sm leading-relaxed text-slate-700">
             Si la venta aparece en tus registros, ya quedó confirmada. El carrito se vaciará para evitar que repitas el mismo envío.
           </p>
           <div className="mt-5 flex flex-wrap justify-end gap-2">
-            <Button variant="secondary" onClick={() => setAcknowledging(false)}>Cancelar</Button>
+            <Button variant="secondary" onClick={() => setAcknowledging(null)}>Cancelar</Button>
             <Button onClick={() => {
-              guard.clear()
-              setReview(undefined)
-              setLines([])
-              setSyncProblem(undefined)
-              write.clearFeedback()
-              setAcknowledging(false)
-              refresh()
+              if (guard.acknowledge(acknowledging)) {
+                discardResolvedCart()
+                write.clearFeedback()
+                refresh()
+              }
+              setAcknowledging(null)
             }}>Confirmar revisión</Button>
           </div>
         </Dialog>

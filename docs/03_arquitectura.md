@@ -49,7 +49,8 @@ OpenAPI describe los DTO, los códigos de error y los requisitos de sesión y CS
 | `features/auth/` | Estado de sesión con Context, hook `useAuth`, tipos, servicio y formulario de acceso. |
 | `layouts/` | Layout de login y estructura autenticada con navegación adaptable. |
 | `components/` | Marca, botones, campos, indicadores y mensajes reutilizables. |
-| `pages/` | Vistas temporales de módulos y mensajes para rutas restringidas o inexistentes. |
+| `pages/` | Mensajes para rutas restringidas o inexistentes. |
+| `features/` | Pantallas de dashboard, catálogo, inventario, ventas, historial y usuarios. |
 
 El cliente consulta `/api/auth/me` al cargar, navegar o volver a enfocar la ventana. Así puede detectar una sesión expirada al retomar la actividad sin mantenerla viva mediante sondeos. El menú y las rutas comparten la misma matriz. El backend autoriza las operaciones, incluso cuando se solicitan fuera de la interfaz. Las escrituras requieren una acción explícita del usuario para repetirse.
 
@@ -104,7 +105,7 @@ La API devolverá un cuerpo JSON con `code`, `message` y, cuando corresponda, `f
 | --- | --- |
 | Backend | `com.angelseb.ventasinventarios.catalog` para productos y categorías, `sales` para ventas e historial, `inventory` para existencias y movimientos, `dashboard` para indicadores, `users` para cuentas y `security` para autenticación y autorización. Los nombres abreviados se ubicarán bajo el mismo paquete base. |
 | Capas de backend | Subpaquetes `controller`, `service`, `repository`, `entity` y `dto` dentro de cada módulo donde se necesiten. `common.error` alojará el formato y manejo de errores compartidos. |
-| Frontend | `src/features/dashboard`, `products`, `sales`, `inventory`, `sales-history` y `auth`. `src/api` contendrá el cliente HTTP y `src/components` los componentes reutilizables. |
+| Frontend | `src/features/dashboard`, `catalog`, `inventory`, `sales`, `users` y `auth`. `src/api` contiene el cliente HTTP y `src/components` los componentes reutilizables. |
 
 ## Pruebas e integración continua
 

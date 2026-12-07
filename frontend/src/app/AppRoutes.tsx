@@ -11,8 +11,9 @@ import { SalesHistoryPage } from '../features/sales/SalesHistoryPage'
 import { UsersPage } from '../features/users/UsersPage'
 import { AppLayout } from '../layouts/AppLayout'
 import { AuthLayout } from '../layouts/AuthLayout'
-import { WorkspaceNotice, WorkspacePage } from '../pages/WorkspacePage'
+import { WorkspaceNotice } from '../pages/WorkspaceNotice'
 import { dashboardPath, inventoryPath, modules, newSalePath, productsPath, salesHistoryPath, usersPath } from './modules'
+import type { ModulePath } from './modules'
 
 export function AppRoutes() {
   const { session, retrySession } = useAuth()
@@ -45,33 +46,30 @@ export function AppRoutes() {
   const allowedPath = modules.find(module => module.path === from && module.roles.includes(identity.role))?.path
   const search: unknown = location.state?.search
   const afterLogin = { pathname: allowedPath ?? dashboardPath, search: allowedPath && typeof search === 'string' && search.startsWith('?') ? search : '' }
+  const key = `${identity.id}:${identity.role}`
+  const pages: Record<ModulePath, ReactNode> = {
+    [dashboardPath]: <DashboardPage key={key} role={identity.role} />,
+    [productsPath]: <CatalogPage key={key} role={identity.role} />,
+    [inventoryPath]: <InventoryPage key={key} />,
+    [newSalePath]: <SalesPage key={key} userId={identity.id} />,
+    [salesHistoryPath]: <SalesHistoryPage key={key} role={identity.role} />,
+    [usersPath]: <UsersPage key={key} identity={identity} />,
+  }
 
   return (
     <Routes>
       <Route path="/" element={<Navigate to={dashboardPath} replace />} />
       <Route path="/login" element={<Navigate to={afterLogin} replace />} />
       <Route element={<AppLayout identity={identity} />}>
-        {modules.map(module => {
-          const description = identity.role === 'VENDEDOR'
-            ? module.sellerDescription ?? module.description
-            : module.description
-          const sessionKey = `${identity.id}:${identity.role}`
-          let page = <WorkspacePage title={module.title} icon={module.icon} description={description} />
-          if (module.path === dashboardPath) page = <DashboardPage key={sessionKey} role={identity.role} />
-          if (module.path === productsPath) page = <CatalogPage key={sessionKey} role={identity.role} />
-          if (module.path === inventoryPath) page = <InventoryPage key={sessionKey} />
-          if (module.path === newSalePath) page = <SalesPage key={sessionKey} userId={identity.id} />
-          if (module.path === salesHistoryPath) page = <SalesHistoryPage key={sessionKey} role={identity.role} />
-          if (module.path === usersPath) page = <UsersPage key={sessionKey} identity={identity} />
-          return (
-            <Route
-              key={module.path} path={module.path}
-              element={module.roles.includes(identity.role) ? page : <WorkspaceNotice forbidden />}
-            />
-          )
-        })}
+        {modules.map(module => (
+          <Route
+            key={module.path} path={module.path}
+            element={module.roles.includes(identity.role) ? pages[module.path] : <WorkspaceNotice forbidden />}
+          />
+        ))}
         <Route path="*" element={<WorkspaceNotice />} />
       </Route>
     </Routes>
   )
 }
+import type { ReactNode } from 'react'

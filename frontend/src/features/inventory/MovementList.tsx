@@ -6,6 +6,7 @@ import { Dialog } from '../../components/ui/Dialog'
 import { Feedback, LoadingStatus } from '../../components/ui/Feedback'
 import { SelectField } from '../../components/ui/SelectField'
 import { TextField } from '../../components/ui/TextField'
+import { ScrollableTable } from '../../components/ui/ScrollableTable'
 import { formatLimaDateTime, readDateParam } from '../../lib/lima-time'
 import type { Page } from '../catalog/catalog-api'
 import { InventoryPicker } from './InventoryPicker'
@@ -44,7 +45,7 @@ function QuantityDelta({ quantity }: { quantity: number }) {
 
 function MovementTable({ items, open }: { items: Movement[]; open: (id: number) => void }) {
   return (
-    <div role="region" aria-label="Historial de movimientos" tabIndex={0} className="overflow-x-auto focus-visible:outline-offset-[-3px]">
+    <ScrollableTable label="Historial de movimientos">
       <table className="w-full min-w-[46rem] text-left text-sm">
         <caption className="sr-only">Tabla de movimientos</caption>
         <thead className="border-y border-slate-200 bg-canvas text-xs text-slate-600">
@@ -72,7 +73,7 @@ function MovementTable({ items, open }: { items: Movement[]; open: (id: number) 
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollableTable>
   )
 }
 

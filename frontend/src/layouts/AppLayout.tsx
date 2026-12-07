@@ -44,6 +44,7 @@ export function AppLayout({ identity }: { identity: SessionIdentity }) {
   const current = modules.find(module => module.roles.includes(identity.role) && matchPath(module.path, pathname))
 
   useEffect(() => {
+    window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
   }, [pathname])
 
