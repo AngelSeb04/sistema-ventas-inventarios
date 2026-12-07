@@ -14,7 +14,7 @@ export function useApiWrite({ errorFields = {}, describeError }: {
   const [failure, setFailure] = useState<ApiError>()
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  async function submit<T>(operation: () => Promise<T>, done: (data: T) => void) {
+  async function submit<T>(operation: () => Promise<T>, done: (data: T) => void, rejected?: (error: unknown) => void) {
     if (pending.current) return
     pending.current = true
     setBusy(true)
@@ -24,6 +24,7 @@ export function useApiWrite({ errorFields = {}, describeError }: {
     try {
       done(await operation())
     } catch (error) {
+      rejected?.(error)
       let failure = error
       if (error instanceof ApiError && error.kind === 'csrf') {
         clearCsrf()

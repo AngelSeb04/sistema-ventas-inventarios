@@ -4,6 +4,7 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: URLSearchParams | Record<string, unknown> | string
   signal?: AbortSignal
+  expectedStatus?: number
 }
 
 type ErrorKind = 'connection' | 'validation' | 'credentials' | 'session' | 'csrf' | 'permission' | 'http'
@@ -45,7 +46,7 @@ export function getCsrf(): Promise<CsrfResponse> {
 }
 
 export async function apiRequest<T>(path: ApiPath, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, signal } = options
+  const { method = 'GET', body, signal, expectedStatus } = options
   const headers = new Headers()
 
   if (method !== 'GET') {
@@ -54,10 +55,10 @@ export async function apiRequest<T>(path: ApiPath, options: RequestOptions = {})
   }
 
   if (body instanceof URLSearchParams) {
-    return requestJson<T>(path, method, headers, body, signal)
+    return requestJson<T>(path, method, headers, body, signal, expectedStatus)
   }
   if (body !== undefined) headers.set('Content-Type', 'application/json')
-  return requestJson<T>(path, method, headers, typeof body === 'string' ? body : JSON.stringify(body), signal)
+  return requestJson<T>(path, method, headers, typeof body === 'string' ? body : JSON.stringify(body), signal, expectedStatus)
 }
 
 async function requestJson<T>(
@@ -66,6 +67,7 @@ async function requestJson<T>(
   headers: Headers,
   body?: BodyInit,
   signal?: AbortSignal,
+  expectedStatus?: number,
 ): Promise<T> {
   headers.set('Accept', 'application/json')
   const timeout = AbortSignal.timeout(8000)
@@ -92,6 +94,9 @@ async function requestJson<T>(
   }
 
   if (!response.ok) throw responseError(response.status, payload)
+  if (expectedStatus !== undefined && response.status !== expectedStatus) {
+    throw new ApiError('connection', 'El servidor devolvió una respuesta inesperada.', response.status)
+  }
   if (!isJson) throw new ApiError('connection', 'El servidor devolvió una respuesta inesperada.', response.status)
   return payload as T
 }

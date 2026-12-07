@@ -6,10 +6,11 @@ import { useAuth } from '../features/auth/auth-context'
 import { CatalogPage } from '../features/catalog/CatalogPage'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { InventoryPage } from '../features/inventory/InventoryPage'
+import { SalesPage } from '../features/sales/SalesPage'
 import { AppLayout } from '../layouts/AppLayout'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { WorkspaceNotice, WorkspacePage } from '../pages/WorkspacePage'
-import { dashboardPath, inventoryPath, modules, productsPath } from './modules'
+import { dashboardPath, inventoryPath, modules, newSalePath, productsPath } from './modules'
 
 export function AppRoutes() {
   const { session, retrySession } = useAuth()
@@ -57,6 +58,7 @@ export function AppRoutes() {
           if (module.path === dashboardPath) page = <DashboardPage key={sessionKey} role={identity.role} />
           if (module.path === productsPath) page = <CatalogPage key={sessionKey} role={identity.role} />
           if (module.path === inventoryPath) page = <InventoryPage key={sessionKey} />
+          if (module.path === newSalePath) page = <SalesPage key={sessionKey} userId={identity.id} />
           return (
             <Route
               key={module.path} path={module.path}
