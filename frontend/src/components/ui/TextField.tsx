@@ -1,0 +1,24 @@
+import type { ComponentProps, ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
+
+type TextFieldProps = ComponentProps<'input'> & {
+  id: string
+  label: string
+  icon: LucideIcon
+  trailing?: ReactNode
+  error?: string
+}
+
+export function TextField({ id, label, icon: Icon, trailing, error, ...props }: TextFieldProps) {
+  return (
+    <div className="grid gap-2">
+      <label className="text-sm font-semibold text-slate-800" htmlFor={id}>{label}</label>
+      <div className={`text-field ${error ? 'text-field-invalid' : ''}`}>
+        <Icon size={18} className="shrink-0 text-slate-500" aria-hidden="true" />
+        <input {...props} id={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />
+        {trailing}
+      </div>
+      {error && <p id={`${id}-error`} className="text-sm text-rose-800">{error}</p>}
+    </div>
+  )
+}

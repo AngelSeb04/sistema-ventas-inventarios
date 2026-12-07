@@ -13,7 +13,7 @@ Como proyecto de portafolio, la prioridad es demostrar la integridad de las vent
 | Área | Tecnologías |
 | --- | --- |
 | Backend | Java 21.0.7, Maven 3.9.10 mediante Wrapper 3.3.4, Spring Boot y Spring Data JPA 4.2.0, Spring Security 7.2.0, Hibernate ORM 7.4.15.Final, Hibernate Validator 9.1.6.Final, Springdoc OpenAPI 3.2.1 y JUnit 6.1.3 |
-| Frontend | Node.js 22.15.1, npm 10.9.2, React 19.3.1, TypeScript 5.9.3, Vite 8.4.1, Tailwind CSS 4.3.5 y ESLint 10.16.0 |
+| Frontend | Node.js 22.15.1, npm 10.9.2, React 19.3.1, TypeScript 5.9.3, Vite 8.4.1, Tailwind CSS 4.3.5, React Router 7.18.7, Lucide React 1.88.0 y ESLint 10.16.0 |
 | Datos | PostgreSQL 17.5, controlador JDBC 42.7.14 y Flyway 12.11.0 con soporte para PostgreSQL |
 | Desarrollo y control de versiones | Windows, Visual Studio Code, Git y GitHub |
 | Integración continua | GitHub Actions para compilar y ejecutar pruebas en la fase final |
@@ -27,7 +27,7 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 | Ruta | Contenido previsto |
 | --- | --- |
 | `backend/` | Aplicación Spring Boot en `com.angelseb.ventasinventarios`, Maven Wrapper, migraciones Flyway, autenticación por sesión, API de usuarios y pruebas. |
-| `frontend/` | Aplicación React con TypeScript, cliente en `src/api/` y pantalla temporal en `src/features/health/`. |
+| `frontend/` | Aplicación React con TypeScript. Incluye login, sesión, navegación por rol y vistas temporales de los módulos. |
 | `database/` | Recursos auxiliares de base de datos. Las migraciones de Flyway se integrarán en `backend/`. |
 | `docs/` | Documentación de requisitos y diseño técnico. |
 
@@ -68,7 +68,7 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-## Ejecutar la pantalla temporal
+## Abrir la aplicación local
 
 Con PostgreSQL activo y `backend/.env` configurado, ejecutar el JAR de Spring Boot desde `backend/` después de compilarlo. Maven genera el ejecutable con el sufijo `-exec`.
 
@@ -82,7 +82,9 @@ En otra terminal, desde `frontend/`, iniciar Vite.
 npm.cmd run dev
 ```
 
-Abrir [la pantalla temporal](http://127.0.0.1:5173/) y comprobar que muestre «Backend conectado». Vite dirige las solicitudes `/api` al backend, que escucha por defecto en `127.0.0.1:8080`. Las rutas públicas son la comprobación de estado, la obtención del token CSRF y el inicio de sesión con un token válido. Swagger UI y OpenAPI están deshabilitados por defecto.
+Abre [la aplicación](http://127.0.0.1:5173/) e inicia sesión con una cuenta activa del backend. Si la instalación todavía no tiene una cuenta, sigue el procedimiento de creación del primer administrador. Vite dirige las solicitudes `/api` a `http://127.0.0.1:8080` por defecto. Si el backend escucha en otro puerto, define `BACKEND_URL` al iniciar Vite.
+
+Puedes recargar el dashboard para comprobar que conserva la sesión y usar **Cerrar sesión** para volver al login. Una cuenta `VENDEDOR` ve Dashboard, Nueva venta, Productos y categorías e Historial de ventas. Si abre directamente `/inventario` o `/usuarios`, verá un mensaje de acceso restringido. Los módulos muestran por ahora una vista temporal.
 
 ## Configuración local de PostgreSQL
 
@@ -114,4 +116,4 @@ java -jar target/ventas-inventarios-0.1.0-exec.jar --spring.profiles.active=api-
 2. Para probar una escritura, ejecuta `GET /api/auth/csrf` en Swagger y copia `token` a `csrfHeader` mediante **Authorize**. El navegador envía por sí mismo la cookie HttpOnly desde ese origen. Deja vacío `sessionCookie`.
 3. Tras cerrar sesión, iniciar otra o expirar la sesión, obtén un token vigente y actualiza `csrfHeader`. Swagger y OpenAPI están deshabilitados por defecto. Activa el perfil solo para el desarrollo local.
 
-**Estado.** Fase 2, paso 7. Backend integrado y contrato de API disponible para iniciar la Fase 3. La pantalla temporal de React permite comprobar la conectividad.
+**Estado.** Fase 3, paso 1. Base visual, autenticación y navegación por rol integradas con el backend.

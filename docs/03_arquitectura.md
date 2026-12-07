@@ -33,12 +33,25 @@ OpenAPI describe los DTO, los códigos de error y los requisitos de sesión y CS
 ## Autenticación y autorización
 
 - Spring Security autentica usuarios de PostgreSQL mediante BCrypt y mantiene el contexto en una sesión HTTP. La cookie es `HttpOnly`, usa `SameSite=Lax` y se configura como `Secure` en HTTPS. El identificador de sesión cambia al iniciar sesión y la inactividad expira a los 30 minutos por defecto.
-- El token CSRF se guarda en la sesión. `GET /api/auth/csrf` devuelve el token enmascarado y el nombre de su cabecera. `POST /api/auth/login` recibe un formulario codificado y devuelve JSON. El inicio y el cierre de sesión invalidan el token anterior. La aplicación React vuelve a obtenerlo en cada transición, según el flujo del README. `GET /api/auth/me` devuelve la identidad y el rol de la sesión.
+- El token CSRF se guarda en la sesión. `GET /api/auth/csrf` devuelve el token enmascarado y el nombre de su cabecera. `POST /api/auth/login` recibe un formulario codificado y devuelve JSON. El inicio y el cierre de sesión invalidan el token anterior. React solicita uno nuevo tras el ingreso y vuelve a solicitarlo antes de una nueva escritura si se limpió la sesión. `GET /api/auth/me` devuelve la identidad y el rol de la sesión.
 - El filtro de seguridad comprueba el estado activo y `session_version` en PostgreSQL cada vez que se presenta una sesión autenticada. Al modificar el nombre de usuario, el rol o el estado, se incrementa esa versión en la misma transacción. Las sesiones anteriores quedan revocadas desde el cambio y se invalidan al volver a usarse. React accederá a la API desde el mismo origen mediante el proxy de Vite en desarrollo.
 - La API de cuentas exige `ADMIN`. Las operaciones de escritura verifican de nuevo el rol y la versión de sesión del actor dentro de la transacción. Un bloqueo asesor de PostgreSQL serializa esas operaciones y la inicialización del administrador, de modo que el recuento del último `ADMIN` activo no queda expuesto a cambios concurrentes. La espera para el bloqueo de cuentas usa `USER_LOCK_TIMEOUT_MS` (5000 ms por defecto). El historial, el detalle y los indicadores comerciales acotan las consultas por el usuario de sesión cuando el rol es `VENDEDOR`.
 - La primera cuenta `ADMIN` se crea mediante un inicializador de activación explícita, después de aplicar las migraciones y validar el esquema. Recibe el usuario y la contraseña por variables de entorno. Conserva las cuentas existentes cuando ya existe un `ADMIN`, incluso desactivado, o el nombre está ocupado. Solo se guarda el hash BCrypt.
 
 [Protección CSRF para aplicaciones de una sola página en Spring Security](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html)
+
+## Organización del frontend
+
+| Ruta bajo `frontend/src/` | Responsabilidad |
+| --- | --- |
+| `app/` | Configuración de React Router y definición de módulos, rutas y roles. |
+| `api/` | Cliente `fetch` tipado, caché CSRF en memoria y errores de API. |
+| `features/auth/` | Estado de sesión con Context, hook `useAuth`, tipos, servicio y formulario de acceso. |
+| `layouts/` | Layout de login y estructura autenticada con navegación adaptable. |
+| `components/` | Marca, botones, campos, indicadores y mensajes reutilizables. |
+| `pages/` | Vistas temporales de módulos y mensajes para rutas restringidas o inexistentes. |
+
+El cliente consulta `/api/auth/me` al cargar, navegar o volver a enfocar la ventana. Así puede detectar una sesión expirada al retomar la actividad sin mantenerla viva mediante sondeos. El menú y las rutas comparten la misma matriz. El backend autoriza las operaciones, incluso cuando se solicitan fuera de la interfaz. Las escrituras requieren una acción explícita del usuario para repetirse.
 
 ## Transacciones y concurrencia
 

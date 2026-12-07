@@ -1,6 +1,6 @@
 # 05. Contrato de integración con el frontend
 
-React usará rutas relativas `/api` y JSON, con la excepción del formulario de inicio de sesión. En desarrollo, Vite reenvía ese prefijo a `BACKEND_URL` o, por defecto, a `http://127.0.0.1:8080`. Abre el frontend en [127.0.0.1:5173](http://127.0.0.1:5173/) y realiza las solicitudes desde ese origen. El navegador administra la cookie de sesión `JSESSIONID` con `HttpOnly` y `SameSite=Lax`. En HTTPS se habilita `Secure` mediante `SESSION_COOKIE_SECURE=true`.
+React usa rutas relativas `/api` y JSON, con la excepción del formulario de inicio de sesión. En desarrollo, Vite reenvía ese prefijo a `BACKEND_URL` o, por defecto, a `http://127.0.0.1:8080`. Abre el frontend en [127.0.0.1:5173](http://127.0.0.1:5173/) y realiza las solicitudes desde ese origen. El navegador administra la cookie de sesión `JSESSIONID` con `HttpOnly` y `SameSite=Lax`. En HTTPS se habilita `Secure` mediante `SESSION_COOKIE_SECURE=true`.
 
 ## Matriz definitiva de permisos
 

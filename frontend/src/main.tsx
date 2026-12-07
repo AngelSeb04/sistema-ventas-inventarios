@@ -1,10 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ConnectionPage } from './features/health/ConnectionPage'
+import { BrowserRouter } from 'react-router'
+import { AppRoutes } from './app/AppRoutes'
+import { AuthProvider } from './features/auth/AuthProvider'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ConnectionPage />
+    <BrowserRouter>
+      <AuthProvider><AppRoutes /></AuthProvider>
+    </BrowserRouter>
   </StrictMode>,
 )
