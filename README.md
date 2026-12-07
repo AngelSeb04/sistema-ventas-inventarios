@@ -44,7 +44,7 @@ Desde `backend/`, compilar el JAR y ejecutar las pruebas HTTP que no requieren P
 .\mvnw.cmd verify
 ```
 
-Para ejecutar también las pruebas de persistencia, seguridad, catálogo e inventario por HTTP real, preparar una base de pruebas vacía `ventas_inventarios_test` en PostgreSQL 17 desde una sesión administrativa de `psql`.
+Para ejecutar también las pruebas de persistencia, seguridad, catálogo, inventario y ventas por HTTP real, preparar una base de pruebas vacía `ventas_inventarios_test` en PostgreSQL 17 desde una sesión administrativa de `psql`.
 
 ```sql
 CREATE DATABASE ventas_inventarios_test OWNER ventas_app;
@@ -141,8 +141,34 @@ Las rutas de inventario requieren `ADMIN` y las escrituras requieren CSRF. `VEND
 | `POST /api/inventory/adjustments` | `productId`, `quantity`, `direction` (`INCREASE` o `DECREASE`) y `reason`. | `201` con movimiento `ADJUSTMENT` y cabecera `Location`. |
 
 - El historial usa fechas `YYYY-MM-DD` inclusivas en `America/Lima`, mientras `occurredAt` se devuelve como instante ISO-8601. La paginación empieza en cero, con 20 filas por defecto y un máximo de 100. Se puede ordenar por `occurredAt`, `id`, `type` o `quantityDelta`. El orden predeterminado es `occurredAt,desc`, con `id` como desempate. Cada movimiento devuelve `id`, `productId`, `sku`, `productName`, `userId`, `username`, `type`, `quantityDelta`, `occurredAt`, `reason` y `saleItemId`.
-- La cantidad es un entero positivo de hasta `2147483647` y el motivo admite hasta 250 caracteres. El backend asigna autor, fecha y tipo. Los movimientos se conservan como historial y `SALE` queda reservado al futuro servicio de ventas.
+- La cantidad es un entero positivo de hasta `2147483647` y el motivo admite hasta 250 caracteres. El backend asigna autor, fecha y tipo. Los movimientos se conservan como historial y `SALE` se registra desde el servicio de ventas.
 - Una entrada exige producto y categoría activos. Un ajuste con motivo permite corregir existencias incluso cuando el producto o la categoría están inactivos. El ajuste conserva sus estados y la disponibilidad comercial sigue sujeta a la activación del catálogo.
 - Un saldo negativo, un desborde o una entrada a un producto o categoría inactivo devuelve `409`. Los campos inválidos devuelven `400`, los recursos inexistentes `404` y el agotamiento de la espera por bloqueo `503`. El stock y su movimiento se confirman juntos. `INVENTORY_LOCK_TIMEOUT_MS` fija la espera, con 5000 ms por defecto.
 
-**Estado.** Fase 2, paso 4. Backend con autenticación por sesión, gestión de usuarios, catálogo e inventario. La pantalla temporal del frontend funciona como comprobación de conectividad.
+## Registro de ventas
+
+`POST /api/sales` requiere una sesión `ADMIN` o `VENDEDOR` y la cabecera CSRF. El cuerpo acepta `items` con uno o más pares `productId` y `quantity`. Cada producto aparece una vez y su cantidad es un entero entre 1 y 2147483647. El servidor asigna la fecha, identifica al vendedor por su sesión y calcula los importes en PEN con los precios vigentes al adquirir los bloqueos.
+
+```json
+{
+  "items": [{"productId": 7, "quantity": 2}]
+}
+```
+
+Respuesta `201` tras confirmar la transacción. Los importes son cadenas decimales de dos posiciones y las líneas se devuelven por ID ascendente de producto.
+
+```json
+{
+  "id": 42,
+  "soldAt": "2026-12-06T15:30:00Z",
+  "seller": {"id": 3, "username": "vendedor"},
+  "items": [{"id": 65, "productId": 7, "sku": "P-007", "productName": "Cuaderno", "quantity": 2, "unitPrice": "4.50", "subtotal": "9.00"}],
+  "totalAmount": "9.00"
+}
+```
+
+- `400` para campos desconocidos, cantidades inválidas o productos repetidos. `401` para una sesión ausente en una solicitud con CSRF válido y `403` para permisos o CSRF inválidos.
+- `404` para un producto inexistente. `409` para un producto o categoría inactivo, stock insuficiente o importes que excedan `NUMERIC(19,2)`. `503` cuando se agota la espera de un bloqueo.
+- El servicio bloquea los productos por ID ascendente y confirma encabezado, detalles, saldo y una salida `SALE` por línea dentro de una sola transacción. `INVENTORY_LOCK_TIMEOUT_MS` se comparte con inventario y fija la espera por bloqueo, con 5000 ms por defecto.
+
+**Estado.** Fase 2, paso 5. Backend con autenticación por sesión, gestión de usuarios, catálogo, inventario y registro transaccional de ventas. La pantalla temporal del frontend funciona como comprobación de conectividad.

@@ -41,14 +41,23 @@ public class StockLedger {
      */
     public InventoryMovement record(InventoryMovement movement) {
         var product = movement.getProduct();
-        long next = (long) product.getStockQuantity() + movement.getQuantityDelta();
+        product.setStockQuantity(nextBalance(product, movement.getQuantityDelta()));
+        return movements.save(movement);
+    }
+
+    public void validateStockChange(Product product, int delta) {
+        nextBalance(product, delta);
+    }
+
+    private static int nextBalance(Product product, int delta) {
+        long next = (long) product.getStockQuantity() + delta;
         if (next < 0) {
-            throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_STOCK", "La operación dejaría el stock por debajo de cero.");
+            throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_STOCK",
+                    "Stock insuficiente para el producto " + product.getSku() + ".");
         }
         if (next > Integer.MAX_VALUE) {
             throw new ApiException(HttpStatus.CONFLICT, "STOCK_OVERFLOW", "El saldo supera la capacidad de stock.");
         }
-        product.setStockQuantity((int) next);
-        return movements.save(movement);
+        return (int) next;
     }
 }

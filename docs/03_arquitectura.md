@@ -18,9 +18,9 @@ La lógica de negocio se ejecutará en una sola aplicación Spring Boot. Cada m�
 | `service` | Aplicar permisos sobre los datos, validar reglas de negocio y coordinar repositorios y límites transaccionales. |
 | `repository` | Ejecutar consultas y escrituras con Spring Data JPA, incluidas proyecciones, paginación y lecturas con bloqueo. |
 | `entity` | Representar los datos persistentes y sus relaciones mediante JPA. |
-| `dto` | Definir el contrato de entrada y salida por caso de uso. Los DTO de venta reciben identificadores, cantidades y precios esperados para validar la confirmación. |
+| `dto` | Definir el contrato de entrada y salida por caso de uso. Los DTO de venta reciben únicamente identificadores de productos y cantidades. |
 
-El servicio de ventas coordinará la confirmación y usará los servicios de catálogo e inventario dentro de la misma transacción. Las consultas de historial pertenecerán a `sales`. El dashboard usará consultas de lectura de `sales` y `catalog` para los indicadores básicos, con el mismo alcance de permisos de los listados.
+El servicio de ventas coordina la confirmación y reutiliza `StockLedger` para bloquear los productos, validar el saldo y registrar las salidas en la misma transacción. Las consultas de historial pertenecerán a `sales`. El dashboard usará consultas de lectura de `sales` y `catalog` para los indicadores básicos, con el mismo alcance de permisos de los listados.
 
 ## API REST y JSON
 
@@ -42,7 +42,7 @@ El contrato OpenAPI describirá los DTO, códigos de error y requisitos de sesi�
 
 ## Transacciones y concurrencia
 
-La confirmación se ejecutará en un método transaccional del servicio de ventas con aislamiento `READ COMMITTED`. La lectura de los productos usará un bloqueo pesimista de escritura en Spring Data JPA (`PESSIMISTIC_WRITE`). Su equivalente de diseño en PostgreSQL es una lectura de filas con `SELECT ... FOR UPDATE`, sujeta a verificación en la etapa de implementación.
+La confirmación se ejecuta en un método transaccional del servicio de ventas con aislamiento `READ COMMITTED`. La lectura usa el mismo bloqueo pesimista de escritura de inventario (`PESSIMISTIC_WRITE`). Ventas adquiere todos los bloqueos de producto por ID ascendente antes de leer las categorías. El catálogo bloquea el producto antes de la categoría, y la desactivación de una categoría comprueba si tiene productos activos sin bloquear sus filas. Una categoría de un producto activo no puede desactivarse durante una venta confirmable.
 
 1. Validar el formato del carrito e identificar los productos. Adquirir los bloqueos por `products.id` ascendente y usar el estado obtenido por la lectura bloqueante.
 2. Bajo bloqueo, verificar productos activos, precio vigente y stock suficiente. Calcular los importes y validar su rango.
@@ -59,7 +59,7 @@ El inventario reutiliza las consultas de existencias del catálogo y el bloqueo 
 
 Los movimientos se cargan con su producto y usuario en la consulta paginada. Las fechas del historial delimitan días en `America/Lima`. Para el fin inclusivo se usa un límite exclusivo al inicio del día siguiente.
 
-Este enfoque permite validar el carrito completo de forma uniforme para el volumen previsto de un pequeño negocio. Una colisión de stock o precio devuelve un conflicto de negocio. Antes de adquirir los bloqueos, el backend configurará `lock_timeout` para la transacción actual, con un valor inicial configurable de 5 segundos por intento de adquirir un bloqueo. Si se supera la espera o PostgreSQL aborta por un interbloqueo, se revertirá toda la operación y se devolverá `503`. El mensaje por espera agotada indicará que la operación no se completó y que se puede volver a intentar.
+Una falta de stock o un importe fuera de rango devuelve un conflicto de negocio. El backend configura `lock_timeout` para la transacción actual, con un valor inicial configurable de 5 segundos por intento de adquirir un bloqueo. Si se supera la espera o PostgreSQL aborta por un interbloqueo, se revierte toda la operación y se devuelve `503`.
 
 [Bloqueos de fila e interbloqueos en PostgreSQL 17](https://www.postgresql.org/docs/17/explicit-locking.html) · [Aislamiento `READ COMMITTED` en PostgreSQL 17](https://www.postgresql.org/docs/17/transaction-iso.html#XACT-READ-COMMITTED)
 

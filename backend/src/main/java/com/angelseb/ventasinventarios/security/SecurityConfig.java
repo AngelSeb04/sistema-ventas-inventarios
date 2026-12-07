@@ -64,6 +64,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/categories", "/api/categories/**", "/api/products", "/api/products/**")
                                 .hasRole("ADMIN")
                         .requestMatchers("/api/inventory", "/api/inventory/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/sales").hasAnyRole("ADMIN", "VENDEDOR")
                         .requestMatchers("/api/users", "/api/users/**", "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").hasRole("ADMIN")
                         .anyRequest().denyAll())
