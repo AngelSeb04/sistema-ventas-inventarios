@@ -162,6 +162,8 @@ Las PK y las restricciones únicas proporcionan índices para los identificadore
 
 La búsqueda parcial por nombre, el filtro por tipo de movimiento y la comparación entre stock actual y mínimo se resolverán con consultas sobre el volumen previsto. La necesidad de más índices se evaluará con los planes de ejecución y datos sintéticos.
 
+El historial y el dashboard reutilizan `ix_sales_sold_at` e `ix_sales_user_sold_at` para límites de fecha y orden cronológico, y la PK de `sales` para búsquedas por ID. El índice único de `sale_items (sale_id, product_id)` también sirve para el detalle y la suma de unidades de una página. Los indicadores de catálogo usan un recuento con filtro sobre las filas activas.
+
 ## Consistencia de existencias y movimientos
 
 `products.stock_quantity` es el saldo operativo para las consultas y la validación de disponibilidad. El historial registra los cambios desde el saldo inicial cero. Para cada producto debe cumplirse `stock_quantity = COALESCE(SUM(quantity_delta), 0)`, sumando sus movimientos confirmados. Cada operación calcula el nuevo saldo bajo bloqueo y guarda el cambio y su movimiento dentro de la misma transacción. Las correcciones de negocio se registran con `ADJUSTMENT`, con motivo y autor.

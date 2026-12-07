@@ -1,6 +1,7 @@
 package com.angelseb.ventasinventarios.inventory.service;
 
 import com.angelseb.ventasinventarios.common.error.ApiException;
+import com.angelseb.ventasinventarios.common.time.BusinessDates;
 import com.angelseb.ventasinventarios.common.web.PageResponse;
 import com.angelseb.ventasinventarios.inventory.dto.InventoryRequests.Adjustment;
 import com.angelseb.ventasinventarios.inventory.dto.InventoryRequests.Direction;
@@ -17,14 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
 public class InventoryService {
 
-    private static final ZoneId INVENTORY_ZONE = ZoneId.of("America/Lima");
     private static final Set<String> MOVEMENT_SORT = Set.of("id", "occurredAt", "quantityDelta", "type");
 
     private final StockLedger ledger;
@@ -39,14 +38,8 @@ public class InventoryService {
 
     public PageResponse<MovementResponse> list(Long productId, MovementType type, Long userId, LocalDate from,
             LocalDate to, int page, int size, String sort) {
-        if ((from != null && (from.getYear() < 1 || from.getYear() > 9999))
-                || (to != null && (to.getYear() < 1 || to.getYear() > 9999))
-                || (from != null && to != null && from.isAfter(to))) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_DATE_RANGE", "El intervalo de fechas no es válido.");
-        }
-        Instant start = from == null ? null : from.atStartOfDay(INVENTORY_ZONE).toInstant();
-        Instant end = to == null ? null : to.plusDays(1).atStartOfDay(INVENTORY_ZONE).toInstant();
-        return PageResponse.from(movements.search(productId, type, userId, start, end,
+        var range = BusinessDates.inclusiveRange(from, to);
+        return PageResponse.from(movements.search(productId, type, userId, range.start(), range.endExclusive(),
                 PageResponse.request(page, size, sort, MOVEMENT_SORT)).map(MovementResponse::from));
     }
 

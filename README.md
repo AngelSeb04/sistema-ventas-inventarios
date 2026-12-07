@@ -44,7 +44,7 @@ Desde `backend/`, compilar el JAR y ejecutar las pruebas HTTP que no requieren P
 .\mvnw.cmd verify
 ```
 
-Para ejecutar también las pruebas de persistencia, seguridad, catálogo, inventario y ventas por HTTP real, preparar una base de pruebas vacía `ventas_inventarios_test` en PostgreSQL 17 desde una sesión administrativa de `psql`.
+Para ejecutar también las pruebas de persistencia, seguridad, catálogo, inventario, ventas y dashboard por HTTP real, preparar una base de pruebas vacía `ventas_inventarios_test` en PostgreSQL 17 desde una sesión administrativa de `psql`.
 
 ```sql
 CREATE DATABASE ventas_inventarios_test OWNER ventas_app;
@@ -171,4 +171,35 @@ Respuesta `201` tras confirmar la transacción. Los importes son cadenas decimal
 - `404` para un producto inexistente. `409` para un producto o categoría inactivo, stock insuficiente o importes que excedan `NUMERIC(19,2)`. `503` cuando se agota la espera de un bloqueo.
 - El servicio bloquea los productos por ID ascendente y confirma encabezado, detalles, saldo y una salida `SALE` por línea dentro de una sola transacción. `INVENTORY_LOCK_TIMEOUT_MS` se comparte con inventario y fija la espera por bloqueo, con 5000 ms por defecto.
 
-**Estado.** Fase 2, paso 5. Backend con autenticación por sesión, gestión de usuarios, catálogo, inventario y registro transaccional de ventas. La pantalla temporal del frontend funciona como comprobación de conectividad.
+## Historial de ventas y dashboard
+
+Los cinco endpoints requieren una sesión `ADMIN` o `VENDEDOR`. `ADMIN` consulta todas las ventas. `VENDEDOR` consulta sus propias ventas, también en indicadores y ventas recientes. Los indicadores de catálogo son comunes a ambos roles. Los importes son cadenas decimales en PEN.
+
+| Endpoint | Contrato |
+| --- | --- |
+| `GET /api/sales` | Filtros opcionales `id` para el identificador exacto, `sellerId` solo para `ADMIN`, y `from` y `to` como fechas inclusivas `YYYY-MM-DD` en `America/Lima`. Admite `page` desde cero, `size` de 1 a 100 y `sort` por `id`, `soldAt` o `totalAmount` con `asc` o `desc`. Por defecto usa 20 filas y `soldAt,desc`. El ID desempata el orden. |
+| `GET /api/sales/{id}` | Devuelve el mismo detalle que la confirmación, con cantidades, precios unitarios históricos, subtotales y total. El acceso a una venta ajena o inexistente devuelve `404`. |
+| `GET /api/dashboard/summary` | Importe y número de ventas del día en Lima, cantidad de productos activos en categorías activas y cantidad de esos productos con stock menor o igual a su mínimo. |
+| `GET /api/dashboard/sales-trend` | Array con los últimos siete días de Lima, incluido hoy, en orden cronológico y con `"0.00"` los días sin ventas. |
+| `GET /api/dashboard/recent-sales` | Array con hasta cinco ventas del mismo formato que el listado, ordenadas por fecha y luego ID descendentes. |
+
+Por ejemplo, `GET /api/sales?from=2026-12-01&to=2026-12-06&page=0&size=20&sort=soldAt,desc` puede devolver lo siguiente.
+
+```json
+{
+  "items": [{"id": 42, "soldAt": "2026-12-06T15:30:00Z", "seller": {"id": 3, "username": "vendedor"}, "totalUnits": 2, "totalAmount": "9.00"}],
+  "page": 0,
+  "size": 20,
+  "totalElements": 1
+}
+```
+
+Ejemplo de `GET /api/dashboard/summary`.
+
+```json
+{"date": "2026-12-06", "totalAmount": "9.00", "saleCount": 1, "activeProducts": 5, "lowStockProducts": 2}
+```
+
+Cada elemento de la evolución tiene la forma `{"date":"2026-12-06","totalAmount":"9.00"}`. `GET /api/dashboard/recent-sales` devuelve directamente un array de las filas de `items` del ejemplo de historial. Los filtros, tamaños u órdenes inválidos devuelven `400`. Si `VENDEDOR` envía `sellerId`, el listado devuelve `403`.
+
+**Estado.** Fase 2, paso 6. Backend con autenticación por sesión, gestión de usuarios, catálogo, inventario, registro transaccional, historial de ventas y dashboard. La pantalla temporal del frontend funciona como comprobación de conectividad.

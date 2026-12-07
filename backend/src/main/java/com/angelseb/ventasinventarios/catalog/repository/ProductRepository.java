@@ -34,6 +34,19 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     boolean existsByCategoryIdAndActiveTrue(Long categoryId);
 
+    @Query(value = """
+            select count(*) as "activeProducts",
+                count(*) filter (where p.stock_quantity <= p.minimum_stock) as "lowStockProducts"
+            from products p join categories c on c.id = p.category_id
+            where p.active and c.active
+            """, nativeQuery = true)
+    ActiveStockCounts countActiveStock();
+
+    interface ActiveStockCounts {
+        long getActiveProducts();
+        long getLowStockProducts();
+    }
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.id = :id")
     Optional<Product> lockById(Long id);
