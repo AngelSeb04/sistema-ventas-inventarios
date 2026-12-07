@@ -61,23 +61,24 @@ export function ReviewSale({ sale, busy, blocked, error, back, confirm }: {
   }))
 
   return (
-    <Dialog title="Revisar venta" busy={busy} close={back}>
-      <div className="grid gap-4">
+    <Dialog title="Revisar venta" busy={busy} close={back} footer={
+      <div className="grid gap-2">
         {error && <Feedback message={error} />}
         {busy && <LoadingStatus label="Procesando venta…" />}
-        <SaleLines lines={lines} />
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-canvas px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2">
           <span className="text-sm font-semibold">Total estimado</span>
           <strong className="text-lg wrap-anywhere text-ink tabular-nums">{formatPenCents(sale.total)}</strong>
         </div>
         <p className="text-sm leading-relaxed text-slate-600">Al confirmar, el servidor comprueba el stock y aplica los precios vigentes.</p>
-        <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" disabled={busy} onClick={back}>Volver al carrito</Button>
           {!error && <Button busy={busy} disabled={blocked && !busy} onClick={confirm}>
             {busy ? 'Confirmando…' : 'Confirmar venta'}
           </Button>}
         </div>
       </div>
+    }>
+      <SaleLines lines={lines} />
     </Dialog>
   )
 }

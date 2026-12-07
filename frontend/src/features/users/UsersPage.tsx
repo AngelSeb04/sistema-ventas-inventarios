@@ -25,26 +25,26 @@ function UserTable({ users, self, open }: { users: UserAccount[]; self: number; 
   if (!users.length) return <p className="border-t border-slate-100 px-5 py-7 text-sm text-slate-600">No hay coincidencias en esta página.</p>
   return (
     <ScrollableTable label="Listado de usuarios">
-      <table className="w-full min-w-[39rem] text-left text-sm">
+      <table className="module-table w-full min-w-[39rem] text-left text-sm">
         <caption className="sr-only">Tabla de usuarios</caption>
         <thead className="border-y border-slate-200 bg-canvas text-xs text-slate-600">
           <tr>{headings.map(heading => <th key={heading} scope="col"
-            className="px-3 py-3 font-semibold whitespace-nowrap first:pl-5 last:pr-5 last:text-right">{heading}</th>)}</tr>
+            className="px-3 font-semibold whitespace-nowrap first:pl-5 last:pr-5 last:text-right">{heading}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-slate-100 text-slate-700">
           {users.map(user => (
             <tr key={user.id} className="hover:bg-canvas/70">
-              <th scope="row" className="min-w-40 max-w-64 py-3 pr-3 pl-5">
+              <th scope="row" className="min-w-40 max-w-64 pr-3 pl-5">
                 <button type="button" aria-label={`Ver detalle de ${user.username}`} onClick={() => open({ type: 'view', id: user.id })}
                   className="min-h-8 cursor-pointer rounded text-left font-semibold wrap-anywhere text-teal-800 hover:underline">{user.username}</button>
                 {user.id === self && <span className="block text-xs font-normal text-slate-600">Tu cuenta</span>}
               </th>
-              <td className="px-3 py-3"><RoleLabel role={user.role} /></td>
-              <td className="px-3 py-3"><StatusLabel active={user.active} /></td>
-              <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+              <td className="px-3"><RoleLabel role={user.role} /></td>
+              <td className="px-3"><StatusLabel active={user.active} /></td>
+              <td className="px-3 whitespace-nowrap tabular-nums">
                 <time dateTime={user.createdAt}>{formatLimaDateTime(new Date(user.createdAt))}</time>
               </td>
-              <td className="py-3 pr-5 pl-3">
+              <td className="pr-5 pl-3">
                 <div className="flex justify-end gap-1">
                   <button type="button" onClick={() => open({ type: 'edit', id: user.id })}
                     aria-label={`Editar ${user.username}`} title="Editar"
@@ -109,22 +109,22 @@ export function UsersPage({ identity }: { identity: SessionIdentity }) {
   }
 
   return (
-    <div className="grid min-w-0 gap-5">
+    <div className="grid min-w-0 gap-3">
       <header>
         <h1 className="page-title">Usuarios</h1>
-        <p className="mt-2 text-sm text-slate-600">Consulta las cuentas y administra sus roles y estados de acceso.</p>
+        <p className="mt-1 text-sm text-slate-600">Consulta las cuentas y administra sus roles y estados de acceso.</p>
       </header>
       <section aria-label="Cuentas de usuario" className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="grid gap-4 p-4 sm:p-5">
+        <div className="module-filters grid gap-2.5 px-4 py-3 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-ink">Cuentas de usuario</h2>
             <Button onClick={() => open({ type: 'create' })}><Plus size={17} aria-hidden="true" /> Registrar usuario</Button>
           </div>
           {success && <Feedback tone="success" message={success} />}
           <div className="grid gap-2">
-            <div className="grid min-w-0 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid min-w-0 items-start gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               <TextField id="users-search" label="Buscar por nombre de usuario" type="search" icon={Search}
-                value={search} maxLength={60} onChange={event => setSearch(event.target.value)} aria-describedby="users-search-scope" />
+                placeholder="Ej. demo.vendedor1" value={search} maxLength={60} onChange={event => setSearch(event.target.value)} aria-describedby="users-search-scope" />
               <SelectField label="Rol" value={role} onChange={event => setRole(event.target.value)}>
                 <option value="">Todos los roles</option><option value="ADMIN">ADMIN</option><option value="VENDEDOR">VENDEDOR</option>
               </SelectField>

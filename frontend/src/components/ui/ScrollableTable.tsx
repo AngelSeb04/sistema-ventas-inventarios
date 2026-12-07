@@ -24,7 +24,7 @@ export function ScrollableTable({ label, labelledBy, className = '', children }:
 
   return (
     <>
-      {overflowing && <p id={hint} className="flex items-center gap-2 border-t border-slate-100 px-4 py-2 text-xs text-slate-600 sm:px-5">
+      {overflowing && <p id={hint} className="flex items-center gap-2 border-t border-slate-100 px-4 py-1.5 text-xs text-slate-600 sm:px-5">
         <MoveHorizontal size={15} className="shrink-0" aria-hidden="true" /> Desplaza la tabla para ver más columnas.
       </p>}
       <div ref={viewport} role="region" aria-label={label} aria-labelledby={labelledBy}

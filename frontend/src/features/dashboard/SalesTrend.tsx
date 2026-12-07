@@ -19,7 +19,7 @@ export function SalesTrend({ days, ownSales }: { days: DailySales[]; ownSales: b
   const ticks = peak > 0 ? [4, 3, 2, 1, 0] : [0]
 
   return (
-    <figure className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <figure className="min-w-0 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-5">
       <figcaption>
         <h2 className="text-base font-semibold text-ink">Evolución de ventas</h2>
         <p className="mt-1 text-sm text-slate-600">
@@ -32,8 +32,8 @@ export function SalesTrend({ days, ownSales }: { days: DailySales[]; ownSales: b
         </p>
       ) : <>
         {peak === 0 && <p className="mt-4 text-sm text-slate-600">No hay ventas registradas en este periodo.</p>}
-        <div aria-hidden="true" className="mt-5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 sm:gap-x-4">
-          <div className="relative h-40 min-w-10 text-right text-[0.65rem] text-slate-600 tabular-nums sm:h-48 sm:min-w-14 sm:text-xs">
+        <div aria-hidden="true" className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 sm:gap-x-4">
+          <div className="relative h-32 min-w-10 text-right text-[0.65rem] text-slate-600 tabular-nums sm:h-36 sm:min-w-14 sm:text-xs">
             {ticks.map(tick => (
               <span key={tick} className="absolute right-0 translate-y-1/2 whitespace-nowrap"
                 style={{ bottom: `${tick * 25}%` }}>
@@ -42,7 +42,7 @@ export function SalesTrend({ days, ownSales }: { days: DailySales[]; ownSales: b
             ))}
           </div>
           <div className="relative min-w-0">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-40 sm:h-48">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-32 sm:h-36">
               {ticks.map(tick => (
                 <span key={tick} className="absolute inset-x-0 border-t border-slate-200"
                   style={{ bottom: `${tick * 25}%` }} />
@@ -51,7 +51,7 @@ export function SalesTrend({ days, ownSales }: { days: DailySales[]; ownSales: b
             <ol className="relative grid grid-cols-7">
               {days.map((day, index) => (
                 <li key={day.date} className="min-w-0 text-center" title={`${formatBusinessDate(day.date)} · ${formatPen(day.totalAmount)}`}>
-                  <div className="flex h-40 items-end justify-center sm:h-48">
+                  <div className="flex h-32 items-end justify-center sm:h-36">
                     <div className="w-3/5 max-w-12 rounded-t-[0.35rem] bg-accent"
                       style={{ height: `${step > 0 ? (amounts[index] / (step * 4)) * 100 : 0}%` }} />
                   </div>
@@ -63,7 +63,7 @@ export function SalesTrend({ days, ownSales }: { days: DailySales[]; ownSales: b
             </ol>
           </div>
         </div>
-        <details className="mt-4 border-t border-slate-100 pt-3 text-sm">
+        <details className="mt-3 border-t border-slate-100 pt-2.5 text-sm">
           <summary className="w-fit cursor-pointer rounded font-medium text-teal-800">Ver valores diarios</summary>
           <table className="mt-3 w-full max-w-lg text-left text-sm">
             <caption className="sr-only">Importes diarios en PEN</caption>

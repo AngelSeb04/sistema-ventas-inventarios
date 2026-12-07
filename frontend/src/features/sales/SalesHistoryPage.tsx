@@ -1,4 +1,4 @@
-import { CalendarDays, Hash } from 'lucide-react'
+import { Hash } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { useApiQuery } from '../../api/useApiQuery'
 import { Button } from '../../components/ui/Button'
@@ -30,26 +30,26 @@ function readSaleId(value: string | null) {
 function HistoryTable({ sales, open }: { sales: SaleSummary[]; open: (id: number) => void }) {
   return (
     <ScrollableTable label="Listado de ventas">
-      <table className="w-full min-w-[35rem] text-left text-sm">
+      <table className="module-table w-full min-w-[35rem] text-left text-sm">
         <caption className="sr-only">Tabla del historial de ventas</caption>
         <thead className="border-y border-slate-200 bg-canvas text-xs text-slate-600">
           <tr>{headings.map((heading, index) => (
-            <th key={heading} scope="col" className={`px-3 py-3 font-semibold whitespace-nowrap first:pl-5 last:pr-5 ${index >= 3 ? 'text-right' : ''}`}>{heading}</th>
+            <th key={heading} scope="col" className={`px-3 font-semibold whitespace-nowrap first:pl-5 last:pr-5 ${index >= 3 ? 'text-right' : ''}`}>{heading}</th>
           ))}</tr>
         </thead>
         <tbody className="divide-y divide-slate-100 text-slate-700">
           {sales.map(sale => (
             <tr key={sale.id} className="hover:bg-canvas/70">
-              <th scope="row" className="py-3 pr-3 pl-5">
+              <th scope="row" className="pr-3 pl-5">
                 <button type="button" aria-label={`Ver detalle de venta ${sale.id}`} onClick={() => open(sale.id)}
                   className="min-h-8 cursor-pointer rounded font-semibold text-teal-800 tabular-nums hover:underline">#{sale.id}</button>
               </th>
-              <td className="px-3 py-3 whitespace-nowrap tabular-nums">
+              <td className="px-3 whitespace-nowrap tabular-nums">
                 <time dateTime={sale.soldAt}>{formatLimaDateTime(new Date(sale.soldAt))}</time>
               </td>
-              <td className="min-w-28 max-w-48 px-3 py-3 wrap-anywhere">{sale.seller.username}</td>
-              <td className="px-3 py-3 text-right tabular-nums">{count(sale.totalUnits)}</td>
-              <td className="py-3 pr-5 pl-3 text-right font-semibold whitespace-nowrap text-ink tabular-nums">{formatPen(sale.totalAmount)}</td>
+              <td className="min-w-28 max-w-48 px-3 wrap-anywhere">{sale.seller.username}</td>
+              <td className="px-3 text-right tabular-nums">{count(sale.totalUnits)}</td>
+              <td className="pr-5 pl-3 text-right font-semibold whitespace-nowrap text-ink tabular-nums">{formatPen(sale.totalAmount)}</td>
             </tr>
           ))}
         </tbody>
@@ -112,23 +112,23 @@ export function SalesHistoryPage({ role }: { role: Role }) {
   }
 
   return (
-    <div className="grid min-w-0 gap-5">
+    <div className="grid min-w-0 gap-3">
       <header>
         <h1 className="page-title">Historial de ventas</h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-slate-600">
           {admin ? 'Consulta las ventas registradas y el detalle de cada operación.' : 'Consulta tus ventas y el detalle de cada operación.'}
         </p>
       </header>
       <section aria-label={admin ? 'Ventas generales' : 'Mis ventas'} className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="grid gap-4 p-4 sm:p-5">
+        <div className="module-filters grid gap-2.5 px-4 py-3 sm:px-5">
           <h2 className="text-lg font-semibold text-ink">{admin ? 'Ventas generales' : 'Mis ventas'}</h2>
-          <div className="grid min-w-0 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid min-w-0 items-start gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             <TextField id="sales-history-id" label="Buscar por ID de venta" type="search" inputMode="numeric" icon={Hash}
-              value={rawId} maxLength={20} onChange={event => change('id', event.target.value, true)}
+              placeholder="Ej. 125" value={rawId} maxLength={20} onChange={event => change('id', event.target.value, true)}
               error={invalidId ? 'Ingresa un identificador entero positivo válido.' : undefined} />
-            <TextField id="sales-history-from" label="Desde (Lima)" type="date" icon={CalendarDays}
+            <TextField id="sales-history-from" label="Desde (Lima)" type="date"
               value={from} onChange={event => change('from', event.target.value)} />
-            <TextField id="sales-history-to" label="Hasta (Lima)" type="date" icon={CalendarDays}
+            <TextField id="sales-history-to" label="Hasta (Lima)" type="date"
               value={to} onChange={event => change('to', event.target.value)}
               error={invalidRange ? 'La fecha final debe ser igual o posterior a la inicial.' : undefined} />
             {admin && <InventoryPicker kind="user" label="Vendedor" allLabel="Todos los vendedores" value={seller} clearable

@@ -164,12 +164,12 @@ body:has(.navigation-drawer[open]) { overflow: hidden; }
 
 .topbar {
   display: flex;
-  min-height: 4.35rem;
+  min-height: 3.75rem;
   align-items: center;
   justify-content: space-between;
   gap: 0.7rem;
   border-bottom: 1px solid #e2e8f0;
-  padding: 0.65rem clamp(0.75rem, 3vw, 2.5rem);
+  padding: 0.45rem clamp(0.75rem, 3vw, 2.5rem);
   background: #fff;
 }
 
@@ -178,10 +178,18 @@ body:has(.navigation-drawer[open]) { overflow: hidden; }
 .workspace {
   width: min(100%, 80rem);
   margin-inline: auto;
-  padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1rem, 3.6vw, 3rem);
+  padding: clamp(1rem, 2vw, 1.65rem) clamp(1rem, 3.6vw, 3rem);
 }
 
 .workspace:focus { outline: none; }
+.workspace .button { min-height: 2.5rem; padding-block: 0.45rem; }
+.sale-panel-body:focus-visible, .sale-review-body:focus-visible { outline-offset: -3px; }
+.module-filters .text-field,
+.module-filters select,
+.module-filters button[aria-expanded] { min-height: 2.5rem; }
+.module-filters .text-field input { font-size: 0.875rem; }
+.module-table :is(th, td) { padding-block: 0.5rem; }
+.module-table thead th { padding-block: 0.45rem; }
 .page-title { color: var(--color-ink); font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.2; font-weight: 700; letter-spacing: -0.035em; }
 
 .empty-panel {
@@ -217,6 +225,14 @@ body:has(.navigation-drawer[open]) { overflow: hidden; }
   .app-layout { grid-template-columns: 15.75rem minmax(0, 1fr); }
   .desktop-sidebar { display: block; position: sticky; top: 0; height: 100vh; overflow: auto; background: var(--color-ink); }
   .menu-trigger { display: none; }
+}
+
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .app-shell:has(.sale-workbench) { display: flex; height: 100dvh; flex-direction: column; }
+  .app-shell:has(.sale-workbench) .topbar { flex-shrink: 0; }
+  .workspace:has(.sale-workbench) { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+  .sale-workbench, .sale-panels, .sale-panel, .sale-panel-body { min-height: 0; flex: 1; }
+  .sale-panel-body { overflow-y: auto; scrollbar-gutter: stable; }
 }
 
 @media (prefers-reduced-motion: reduce) {

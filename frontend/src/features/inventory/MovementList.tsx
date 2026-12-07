@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDownLeft, ArrowUpRight, CalendarDays, ReceiptText } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ReceiptText } from 'lucide-react'
 import { useApiQuery } from '../../api/useApiQuery'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
@@ -46,29 +46,29 @@ function QuantityDelta({ quantity }: { quantity: number }) {
 function MovementTable({ items, open }: { items: Movement[]; open: (id: number) => void }) {
   return (
     <ScrollableTable label="Historial de movimientos">
-      <table className="w-full min-w-[46rem] text-left text-sm">
+      <table className="module-table w-full min-w-[46rem] text-left text-sm">
         <caption className="sr-only">Tabla de movimientos</caption>
         <thead className="border-y border-slate-200 bg-canvas text-xs text-slate-600">
           <tr>{headings.map(heading => <th key={heading} scope="col"
-            className="px-3 py-3 font-semibold whitespace-nowrap first:pl-4 last:pr-4">{heading}</th>)}</tr>
+            className="px-3 font-semibold whitespace-nowrap first:pl-4 last:pr-4">{heading}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-slate-100 text-slate-700">
           {items.map(item => (
             <tr key={item.id} className="hover:bg-canvas/70">
-              <th scope="row" className="py-3 pr-3 pl-4">
+              <th scope="row" className="pr-3 pl-4">
                 <button type="button" onClick={() => open(item.id)} aria-label={`Ver detalle del movimiento ${item.id}`}
                   className="min-h-8 cursor-pointer rounded font-semibold text-teal-800 tabular-nums hover:underline">
                   #{item.id}
                 </button>
               </th>
-              <td className="px-3 py-3 whitespace-nowrap tabular-nums"><MovementTime instant={item.occurredAt} /></td>
-              <td className="min-w-40 max-w-64 px-3 py-3">
+              <td className="px-3 whitespace-nowrap tabular-nums"><MovementTime instant={item.occurredAt} /></td>
+              <td className="min-w-40 max-w-64 px-3">
                 <span className="block font-semibold wrap-anywhere text-ink">{item.productName}</span>
                 <span className="mt-0.5 block text-xs wrap-anywhere text-slate-600">{item.sku}</span>
               </td>
-              <td className="px-3 py-3"><MovementBadge item={item} /></td>
-              <td className="px-3 py-3"><QuantityDelta quantity={item.quantityDelta} /></td>
-              <td className="max-w-48 py-3 pr-4 pl-3 wrap-anywhere">{item.username}</td>
+              <td className="px-3"><MovementBadge item={item} /></td>
+              <td className="px-3"><QuantityDelta quantity={item.quantityDelta} /></td>
+              <td className="max-w-48 pr-4 pl-3 wrap-anywhere">{item.username}</td>
             </tr>
           ))}
         </tbody>
@@ -132,18 +132,18 @@ export function MovementList() {
 
   return (
     <section aria-label="Movimientos" className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="grid gap-4 p-4 sm:p-5">
+      <div className="module-filters grid gap-2.5 px-4 py-3 sm:px-5">
         <h2 className="text-lg font-semibold text-ink">Movimientos</h2>
-        <div className="grid min-w-0 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid min-w-0 items-start gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           <InventoryPicker kind="product" value={product} clearable select={id => change('productId', id ? String(id) : '')} />
           <InventoryPicker kind="user" value={user} clearable select={id => change('userId', id ? String(id) : '')} />
           <SelectField label="Tipo" value={type} onChange={event => change('type', event.target.value)}>
             <option value="">Todos los tipos</option>
             {Object.entries(types).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </SelectField>
-          <TextField id="inventory-from" type="date" label="Desde (Lima)" icon={CalendarDays} value={from}
+          <TextField id="inventory-from" type="date" label="Desde (Lima)" value={from}
             onChange={event => change('from', event.target.value)} />
-          <TextField id="inventory-to" type="date" label="Hasta (Lima)" icon={CalendarDays} value={to}
+          <TextField id="inventory-to" type="date" label="Hasta (Lima)" value={to}
             error={invalidRange ? 'La fecha final debe ser igual o posterior a la inicial.' : undefined}
             onChange={event => change('to', event.target.value)} />
           <SortSelect fields={sortFields} selected={sort} change={value => change('sort', value)} />

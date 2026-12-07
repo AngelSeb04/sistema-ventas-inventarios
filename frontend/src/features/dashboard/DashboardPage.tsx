@@ -36,10 +36,10 @@ function Indicators({ summary }: { summary: DashboardSummary }) {
 
   return (
     <section aria-label="Indicadores del día">
-      <dl className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4">
+      <dl className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
         {metrics.map(({ title, value, icon: Icon, tone }) => (
-          <div key={title} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <span className={`mb-3 grid size-9 place-items-center rounded-[0.65rem] ${tone}`}>
+          <div key={title} className="min-w-0 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-sm">
+            <span className={`mb-2 grid size-8 place-items-center rounded-[0.65rem] ${tone}`}>
               <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
             </span>
             <dt className="text-sm font-medium leading-snug text-slate-600">{title}</dt>
@@ -80,11 +80,11 @@ export function DashboardPage({ role }: { role: Role }) {
   }
 
   return (
-    <div className="grid min-w-0 gap-5">
+    <div className="grid min-w-0 gap-3">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <h1 className="page-title">Dashboard</h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
             <span className="font-medium text-slate-700">{ownSales ? 'Mis ventas' : 'Ventas generales'}</span>
             {state.status === 'ready' && <>
               <span aria-hidden="true">·</span>

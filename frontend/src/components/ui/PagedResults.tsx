@@ -37,7 +37,7 @@ export function PagedResults<T>({ result, label, refresh, changePage, render }: 
       <p className="flex items-center gap-2 border-t border-slate-100 px-4 py-7 text-sm text-slate-600 sm:px-5">
         <PackageSearch size={19} aria-hidden="true" /> No se encontraron {label}.
       </p>}
-    <div className="border-t border-slate-100 p-4 sm:px-5">
+    <div className="border-t border-slate-100 px-4 py-2 sm:px-5">
       <Pagination page={page} size={result.data.size} total={result.data.totalElements} changePage={changePage} />
     </div>
   </>

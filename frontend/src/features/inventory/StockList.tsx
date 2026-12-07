@@ -10,6 +10,7 @@ import { StatusLabel } from '../../components/ui/StatusLabel'
 import { ScrollableTable } from '../../components/ui/ScrollableTable'
 import { TextField } from '../../components/ui/TextField'
 import { CategoryPicker } from '../catalog/CategoryPicker'
+import { AvailabilityLabel } from '../catalog/AvailabilityLabel'
 import type { Page, Product } from '../catalog/catalog-api'
 import { PagedResults } from '../../components/ui/PagedResults'
 import { MovementForm } from './MovementForm'
@@ -26,37 +27,28 @@ interface StockAction {
   product?: Product
 }
 
-function Availability({ product }: { product: Product }) {
-  const available = product.active && product.category.active
-  const style = !available ? 'bg-slate-100 text-slate-700' : product.stockQuantity === 0 ? 'bg-rose-50 text-rose-800'
-    : product.lowStock ? 'bg-amber-50 text-amber-800' : 'bg-teal-50 text-teal-800'
-  const label = !available ? 'No disponible' : product.stockQuantity === 0 ? 'Agotado'
-    : product.lowStock ? 'Stock bajo' : 'Disponible'
-  return <span className={`inline-flex rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap ${style}`}>{label}</span>
-}
-
 function StockTable({ items, open }: { items: Product[]; open: (action: StockAction) => void }) {
   return (
     <ScrollableTable label="Existencias de productos">
-      <table className="w-full min-w-[49rem] text-left text-sm">
+      <table className="module-table w-full min-w-[49rem] text-left text-sm">
         <caption className="sr-only">Tabla de existencias</caption>
         <thead className="border-y border-slate-200 bg-canvas text-xs text-slate-600">
           <tr>{headings.map(heading => <th key={heading} scope="col"
-            className="px-3 py-3 font-semibold whitespace-nowrap first:pl-4 last:pr-4 last:text-right">{heading}</th>)}</tr>
+            className="px-3 font-semibold whitespace-nowrap first:pl-4 last:pr-4 last:text-right">{heading}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-slate-100 text-slate-700">
           {items.map(product => (
             <tr key={product.id} className="hover:bg-canvas/70">
-              <th scope="row" className="min-w-40 max-w-64 py-3 pr-3 pl-4">
+              <th scope="row" className="min-w-40 max-w-64 pr-3 pl-4">
                 <span className="block font-semibold wrap-anywhere text-ink">{product.name}</span>
                 <span className="mt-0.5 block text-xs font-normal wrap-anywhere text-slate-600">{product.sku}</span>
               </th>
-              <td className="min-w-32 max-w-44 px-3 py-3 wrap-anywhere">{product.category.name}</td>
-              <td className="px-3 py-3 font-semibold text-ink tabular-nums">{product.stockQuantity}</td>
-              <td className="px-3 py-3 tabular-nums">{product.minimumStock}</td>
-              <td className="px-3 py-3"><Availability product={product} /></td>
-              <td className="px-3 py-3"><StatusLabel active={product.active} /></td>
-              <td className="py-3 pr-4 pl-3">
+              <td className="min-w-32 max-w-44 px-3 wrap-anywhere">{product.category.name}</td>
+              <td className="px-3 font-semibold text-ink tabular-nums">{product.stockQuantity}</td>
+              <td className="px-3 tabular-nums">{product.minimumStock}</td>
+              <td className="px-3"><AvailabilityLabel product={product} /></td>
+              <td className="px-3"><StatusLabel active={product.active} /></td>
+              <td className="pr-4 pl-3">
                 <div className="flex justify-end gap-1 whitespace-nowrap">
                   {product.active && product.category.active && (
                     <button type="button" onClick={() => open({ operation: 'entry', product })}
@@ -100,7 +92,7 @@ export function StockList() {
 
   return (
     <section aria-label="Existencias" className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="grid gap-4 p-4 sm:p-5">
+      <div className="module-filters grid gap-2.5 px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-lg font-semibold text-ink">Existencias</h2>
           <div className="flex flex-wrap gap-2">
@@ -127,9 +119,9 @@ export function StockList() {
             </div>
           </div>
         )}
-        <div className="grid min-w-0 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid min-w-0 items-start gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           <TextField id="inventory-stock-search" label="Buscar por nombre o SKU" type="search" icon={Search}
-            maxLength={150} value={search} onChange={event => change('search', event.target.value, true)} />
+            placeholder="Ej. teclado o DEMO-001" maxLength={150} value={search} onChange={event => change('search', event.target.value, true)} />
           <CategoryPicker label="Filtrar por categoría" value={category} activeOnly={false} clearable
             select={selected => change('categoryId', selected ? String(selected.id) : '')} />
           <SelectField label="Estado" value={active} onChange={event => change('active', event.target.value)}>
@@ -137,7 +129,7 @@ export function StockList() {
           </SelectField>
           <SortSelect fields={sortFields} selected={sort} change={value => change('sort', value)} />
         </div>
-        <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-lg bg-canvas px-3 py-2 text-sm font-medium text-slate-700">
+        <label className="flex w-fit cursor-pointer items-center gap-2 rounded-lg bg-canvas px-3 py-1.5 text-sm font-medium text-slate-700">
           <input type="checkbox" className="size-4 accent-teal-700" checked={lowStock}
             onChange={event => change('lowStock', event.target.checked ? 'true' : '')} />
           Solo productos con stock bajo

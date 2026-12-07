@@ -14,10 +14,10 @@ export function InventoryPage() {
   const selected = params.get('tab') === 'movimientos' ? 'movements' : 'stock'
 
   return (
-    <div className="grid min-w-0 gap-5">
+    <div className="grid min-w-0 gap-3">
       <header>
         <h1 className="page-title">Inventario</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">Consulta existencias, registra entradas y ajustes, y revisa el historial.</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-600">Consulta existencias, registra entradas y ajustes, y revisa el historial.</p>
       </header>
       <nav aria-label="Secciones de inventario" className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
         {tabs.map(({ key, label, icon: Icon, to }) => (

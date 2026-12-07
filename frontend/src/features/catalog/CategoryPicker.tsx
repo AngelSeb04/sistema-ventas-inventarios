@@ -8,7 +8,7 @@ import { useApiQuery } from '../../api/useApiQuery'
 
 const size = 8
 
-export function CategoryPicker({ label, value, initialCategory, select, activeOnly, clearable, disabled, error }: {
+export function CategoryPicker({ label, value, initialCategory, select, activeOnly, clearable, disabled, error, floating }: {
   label: string
   value: number | undefined
   initialCategory?: Category
@@ -17,6 +17,7 @@ export function CategoryPicker({ label, value, initialCategory, select, activeOn
   clearable?: boolean
   disabled?: boolean
   error?: string
+  floating?: boolean
 }) {
   const id = useId()
   const toggle = useRef<HTMLButtonElement>(null)
@@ -40,7 +41,13 @@ export function CategoryPicker({ label, value, initialCategory, select, activeOn
   }
 
   return (
-    <div className="grid min-w-0 gap-1.5">
+    <div className="relative grid min-w-0 gap-1.5" onKeyDown={event => {
+      if (floating && open && event.key === 'Escape') {
+        event.stopPropagation()
+        setOpen(false)
+        toggle.current?.focus()
+      }
+    }}>
       <span id={`${id}-label`} className="text-sm font-semibold text-slate-800">{label}</span>
       <button ref={toggle} type="button" disabled={disabled} aria-labelledby={`${id}-label ${id}-value`}
         aria-expanded={open} aria-controls={open ? `${id}-options` : undefined}
@@ -60,11 +67,13 @@ export function CategoryPicker({ label, value, initialCategory, select, activeOn
       </button>
       {error && <p id={`${id}-error`} className="text-sm text-rose-800">{error}</p>}
       {open && (
-        <div id={`${id}-options`} className="grid gap-2 rounded-xl border border-slate-200 bg-canvas p-3">
+        <div id={`${id}-options`} className={`grid gap-2 rounded-xl border border-slate-200 bg-canvas p-3 ${floating
+          ? 'lg:absolute lg:top-full lg:right-0 lg:z-10 lg:mt-1 lg:max-h-[48dvh] lg:w-[max(100%,15rem)] lg:overflow-y-auto lg:shadow-md'
+          : ''}`}>
           <label className="text-sm font-medium" htmlFor={`${id}-search`}>Buscar categoría</label>
           <div className="text-field">
             <Search size={16} aria-hidden="true" />
-            <input id={`${id}-search`} type="search" value={search} maxLength={150} disabled={disabled}
+            <input id={`${id}-search`} type="search" placeholder="Ej. almacenamiento" value={search} maxLength={150} disabled={disabled}
               onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }}
               onChange={event => { setSearch(event.target.value); setPage(0) }} />
           </div>

@@ -18,12 +18,12 @@ export function Pagination({ page, size, total, changePage }: PaginationProps) {
       <span>{first}–{last} de {total}</span>
       <div className="flex items-center gap-2">
         <Button variant="secondary" className="min-w-11 px-2" disabled={page === 0}
-          onClick={() => changePage(page - 1)} aria-label="Página anterior">
+          onClick={() => changePage(page - 1)} aria-label="Página anterior" title="Página anterior">
           <ChevronLeft size={17} aria-hidden="true" />
         </Button>
         <span>Página {page + 1} de {pages}</span>
         <Button variant="secondary" className="min-w-11 px-2" disabled={page + 1 >= pages}
-          onClick={() => changePage(page + 1)} aria-label="Página siguiente">
+          onClick={() => changePage(page + 1)} aria-label="Página siguiente" title="Página siguiente">
           <ChevronRight size={17} aria-hidden="true" />
         </Button>
       </div>

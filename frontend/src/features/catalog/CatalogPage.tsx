@@ -77,7 +77,7 @@ function CatalogList({ kind, editable }: { kind: CatalogKind; editable: boolean 
   return (
     <>
       <section aria-label={isProduct ? 'Productos' : 'Categorías'} className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="grid gap-4 p-4 sm:p-5">
+        <div className="module-filters grid gap-2.5 px-4 py-3 sm:px-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="text-lg font-semibold text-ink">{isProduct ? 'Productos' : 'Categorías'}</h2>
             {editable && <Button onClick={() => open({ type: 'create' })}>
@@ -85,9 +85,9 @@ function CatalogList({ kind, editable }: { kind: CatalogKind; editable: boolean 
             </Button>}
           </div>
           {success && <Feedback message={success} tone="success" />}
-          <div className="grid min-w-0 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid min-w-0 items-start gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
             <TextField id="catalog-search" label={isProduct ? 'Buscar por nombre o SKU' : 'Buscar por nombre'}
-              type="search" icon={Search} maxLength={150} value={search}
+              type="search" icon={Search} placeholder={isProduct ? 'Ej. teclado o DEMO-001' : 'Ej. almacenamiento'} maxLength={150} value={search}
               onChange={event => change('search', event.target.value, true)} />
             {isProduct && <CategoryPicker label="Filtrar por categoría" value={categoryId} clearable activeOnly={!editable}
               select={category => change('categoryId', category ? String(category.id) : '')} />}
@@ -102,7 +102,7 @@ function CatalogList({ kind, editable }: { kind: CatalogKind; editable: boolean 
             </SelectField>
           </div>
           {isProduct && (
-            <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-lg bg-canvas px-3 py-2 text-sm font-medium text-slate-700">
+            <label className="flex w-fit cursor-pointer items-center gap-2 rounded-lg bg-canvas px-3 py-1.5 text-sm font-medium text-slate-700">
               <input type="checkbox" className="size-4 accent-teal-700" checked={lowStock}
                 onChange={event => change('lowStock', event.target.checked ? 'true' : '')} />
               Solo productos con stock bajo
@@ -121,7 +121,7 @@ function CatalogList({ kind, editable }: { kind: CatalogKind; editable: boolean 
             : <p className="flex items-center gap-2 border-t border-slate-100 px-4 py-7 text-sm text-slate-600 sm:px-5">
               <PackageSearch size={19} aria-hidden="true" /> No se encontraron {label}.
             </p>}
-          <div className="border-t border-slate-100 p-4 sm:px-5">
+          <div className="border-t border-slate-100 px-4 py-2 sm:px-5">
             <Pagination page={result.data.page} size={result.data.size} total={result.data.totalElements}
               changePage={next => change('page', next ? String(next) : '')} />
           </div>
@@ -143,10 +143,10 @@ export function CatalogPage({ role }: { role: Role }) {
   const kind = params.get('tab') === 'categorias' ? 'categories' : 'products'
 
   return (
-    <div className="grid min-w-0 gap-5">
+    <div className="grid min-w-0 gap-3">
       <header>
         <h1 className="page-title">Productos y categorías</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+        <p className="mt-1 text-sm leading-relaxed text-slate-600">
           {role === 'ADMIN' ? 'Administra el catálogo y consulta precios y existencias.' : 'Consulta los productos y categorías activos del catálogo.'}
         </p>
       </header>

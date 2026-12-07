@@ -101,6 +101,7 @@ function AccountForm({ user, self, writer, close, saved }: {
           error={errors.password} aria-describedby="account-password-rule"
           trailing={<button type="button" className="field-action" disabled={busy}
             aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             aria-controls="account-password account-confirm-password" onClick={() => setShowPassword(previous => !previous)}>
             {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
           </button>} />

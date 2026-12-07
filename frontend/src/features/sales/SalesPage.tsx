@@ -75,6 +75,16 @@ export function SalesPage({ userId }: { userId: number }) {
     if (receipt) receiptHeading.current?.focus()
   }, [receipt])
 
+  useEffect(() => {
+    if (receipt) return
+    const desktop = window.matchMedia('(min-width: 64rem) and (min-height: 36rem)')
+    const restoreWorkspace = (event: MediaQueryListEvent) => {
+      if (event.matches) window.scrollTo(0, 0)
+    }
+    desktop.addEventListener('change', restoreWorkspace)
+    return () => desktop.removeEventListener('change', restoreWorkspace)
+  }, [receipt])
+
   function add(product: Product) {
     if (guard.blocked || write.busy || syncing || !canSell(product)) return
     setLines(previous => {
@@ -155,13 +165,13 @@ export function SalesPage({ userId }: { userId: number }) {
   }
 
   return (
-    <div className="grid min-w-0 gap-5">
+    <div className={`flex min-w-0 flex-col gap-3 ${receipt ? '' : 'sale-workbench'}`}>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">Nueva venta</h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">Selecciona productos, revisa el importe estimado y confirma la venta.</p>
+          <p className="mt-1 text-sm leading-relaxed text-slate-600">Selecciona productos, revisa el importe estimado y confirma la venta.</p>
         </div>
-        {!receipt && lines.length > 0 && <div className="xl:hidden">
+        {!receipt && lines.length > 0 && <div className="lg:hidden">
           <a className="button button-secondary" href="#carrito">
             <ShoppingCart size={17} aria-hidden="true" /> Ir al carrito
           </a>
@@ -181,7 +191,7 @@ export function SalesPage({ userId }: { userId: number }) {
             </div>
           </div>
         )}
-        <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)]">
+        <div className="sale-panels grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)]">
           <SaleCatalog result={page > maxPage ? { status: 'loading' } : result} retry={refresh} page={page} changePage={setPage}
             category={category} selectCategory={value => { setCategory(value); setPage(0) }}
             search={search} setSearch={value => { setSearch(value); setPage(0) }}

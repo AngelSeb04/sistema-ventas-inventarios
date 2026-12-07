@@ -79,7 +79,7 @@ export function InventoryPicker({ kind, value, select, selectedLabel, activeOnly
             <label htmlFor={`${id}-search`} className="text-sm font-medium">Buscar producto por nombre o SKU</label>
             <div className="text-field">
               <Search size={16} aria-hidden="true" />
-              <input id={`${id}-search`} type="search" value={search} maxLength={150} disabled={disabled}
+              <input id={`${id}-search`} type="search" placeholder="Ej. teclado o DEMO-001" value={search} maxLength={150} disabled={disabled}
                 onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }}
                 onChange={event => { setSearch(event.target.value); setPage(0) }} />
             </div>

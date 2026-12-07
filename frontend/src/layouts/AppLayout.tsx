@@ -15,7 +15,7 @@ function Sidebar({ role, close }: { role: Role; close?: () => void }) {
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-5 py-5">
         <Brand inverse />
         {close && (
-          <button type="button" className="sidebar-close" onClick={close} aria-label="Cerrar navegación">
+          <button type="button" className="sidebar-close" onClick={close} aria-label="Cerrar navegación" title="Cerrar navegación">
             <X size={20} aria-hidden="true" />
           </button>
         )}
@@ -77,12 +77,12 @@ export function AppLayout({ identity }: { identity: SessionIdentity }) {
       >
         <Sidebar role={identity.role} close={() => drawer.current?.close()} />
       </dialog>
-      <div className="min-w-0">
+      <div className="app-shell min-w-0">
         <header className="topbar">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               className="button button-secondary menu-trigger"
-              type="button" aria-label="Abrir navegación" aria-haspopup="dialog" aria-controls="mobile-navigation"
+              type="button" aria-label="Abrir navegación" title="Abrir navegación" aria-haspopup="dialog" aria-controls="mobile-navigation"
               onClick={() => drawer.current?.showModal()}
             >
               <Menu size={20} aria-hidden="true" />
@@ -99,7 +99,7 @@ export function AppLayout({ identity }: { identity: SessionIdentity }) {
             </div>
             <Button
               className="logout-button shrink-0" variant="secondary" busy={busy}
-              aria-label={busy ? 'Cerrando sesión' : 'Cerrar sesión'} onClick={() => { void closeSession() }}
+              aria-label={busy ? 'Cerrando sesión' : 'Cerrar sesión'} title="Cerrar sesión" onClick={() => { void closeSession() }}
             >
               {!busy && <LogOut size={17} aria-hidden="true" />}
               <span className="hidden md:inline">{busy ? 'Cerrando sesión…' : 'Cerrar sesión'}</span>
