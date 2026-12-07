@@ -19,14 +19,6 @@ export interface Movement {
   saleItemId: number | null
 }
 
-export interface InventoryUser {
-  id: number
-  username: string
-  role: 'ADMIN' | 'VENDEDOR'
-  active: boolean
-  createdAt: string
-}
-
 interface EntryRequest {
   productId: number
   quantity: number

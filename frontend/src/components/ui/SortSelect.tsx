@@ -1,4 +1,4 @@
-import { SelectField } from '../../components/ui/SelectField'
+import { SelectField } from './SelectField'
 
 export function SortSelect({ fields, selected, change }: {
   fields: Record<string, string>

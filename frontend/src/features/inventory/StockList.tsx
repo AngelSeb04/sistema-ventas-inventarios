@@ -10,9 +10,9 @@ import { StatusLabel } from '../../components/ui/StatusLabel'
 import { TextField } from '../../components/ui/TextField'
 import { CategoryPicker } from '../catalog/CategoryPicker'
 import type { Page, Product } from '../catalog/catalog-api'
-import { InventoryResults } from './InventoryResults'
+import { PagedResults } from '../../components/ui/PagedResults'
 import { MovementForm } from './MovementForm'
-import { SortSelect } from './SortSelect'
+import { SortSelect } from '../../components/ui/SortSelect'
 import { stockPath } from './inventory-api'
 import type { Movement, Operation } from './inventory-api'
 import { pageSize, readId, readSort, useInventoryFilters } from './inventory-filters'
@@ -143,7 +143,7 @@ export function StockList() {
           Solo productos con stock bajo
         </label>
       </div>
-      <InventoryResults label="productos" result={result} refresh={refresh} changePage={changePage}
+      <PagedResults label="productos" result={result} refresh={refresh} changePage={changePage}
         render={items => <StockTable items={items} open={setAction} />} />
       {action && <MovementForm operation={action.operation} initialProduct={action.product}
         close={() => setAction(undefined)} saved={movement => {

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { ApiError, apiRequest } from '../../api/client'
 import { useApiQuery } from '../../api/useApiQuery'
 import { useApiWrite } from '../../api/useApiWrite'
-import { dashboardPath } from '../../app/modules'
+import { salesHistoryPath } from '../../app/modules'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { Feedback } from '../../components/ui/Feedback'
@@ -170,7 +170,7 @@ export function SalesPage({ userId }: { userId: number }) {
           <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <Feedback message="El resultado de la última venta está pendiente de verificación. Consulta el historial de ventas antes de repetir la operación." />
             <div className="flex flex-wrap gap-2">
-              <Link to={dashboardPath} className="button button-secondary">Ver ventas recientes</Link>
+              <Link to={salesHistoryPath} className="button button-secondary">Ver historial de ventas</Link>
               <Button onClick={() => setAcknowledging(true)}>Ya revisé las ventas</Button>
             </div>
           </div>

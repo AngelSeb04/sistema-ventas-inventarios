@@ -2,12 +2,12 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { PackageSearch } from 'lucide-react'
 import type { QueryResult } from '../../api/useApiQuery'
-import { Button } from '../../components/ui/Button'
-import { Feedback, LoadingStatus } from '../../components/ui/Feedback'
-import { Pagination } from '../../components/ui/Pagination'
-import type { Page } from '../catalog/catalog-api'
+import { Button } from './Button'
+import { Feedback, LoadingStatus } from './Feedback'
+import { Pagination } from './Pagination'
+import type { Page } from '../../features/catalog/catalog-api'
 
-export function InventoryResults<T>({ result, label, refresh, changePage, render }: {
+export function PagedResults<T>({ result, label, refresh, changePage, render }: {
   result: QueryResult<Page<T>>
   label: string
   refresh: () => void

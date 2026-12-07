@@ -1,4 +1,6 @@
 import { CircleCheck, ReceiptText } from 'lucide-react'
+import { Link } from 'react-router'
+import { salesHistoryPath } from '../../app/modules'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { Feedback, LoadingStatus } from '../../components/ui/Feedback'
@@ -80,12 +82,11 @@ export function ReviewSale({ sale, busy, blocked, error, back, confirm }: {
   )
 }
 
-export function SaleReceipt({ sale, estimated, again }: {
+export function SaleRecord({ sale, estimated }: {
   sale: ConfirmedSale
-  estimated: SaleReview
-  again: () => void
+  estimated?: SaleReview
 }) {
-  const revisedPrices = sale.items.some(item => {
+  const revisedPrices = estimated && sale.items.some(item => {
     const original = estimated.items.find(line => line.productId === item.productId)
     return original && toCents(item.unitPrice) !== toCents(original.unitPrice)
   })
@@ -94,6 +95,31 @@ export function SaleReceipt({ sale, estimated, again }: {
     unitPrice: formatPen(line.unitPrice), subtotal: formatPen(line.subtotal),
   }))
 
+  return (
+    <div className="grid min-w-0 gap-5">
+      <dl className="grid gap-3 rounded-xl bg-canvas p-4 text-sm sm:grid-cols-2">
+        <div><dt className="text-slate-600">Fecha y hora (Lima)</dt>
+          <dd className="mt-1 font-semibold text-ink"><time dateTime={sale.soldAt}>{formatLimaDateTime(new Date(sale.soldAt))}</time></dd></div>
+        <div className="min-w-0"><dt className="text-slate-600">Vendedor</dt>
+          <dd className="mt-1 font-semibold wrap-anywhere text-ink">{sale.seller.username}</dd></div>
+      </dl>
+      {revisedPrices && estimated && <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-relaxed text-amber-900">
+        Los precios vigentes cambiaron al confirmar. Estimado: {formatPenCents(estimated.total)}. Importe confirmado: {formatPen(sale.totalAmount)}.
+      </div>}
+      <SaleLines lines={lines} />
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-200 pt-4">
+        <span className="font-semibold text-ink">Total confirmado</span>
+        <strong className="text-2xl wrap-anywhere text-ink tabular-nums">{formatPen(sale.totalAmount)}</strong>
+      </div>
+    </div>
+  )
+}
+
+export function SaleReceipt({ sale, estimated, again }: {
+  sale: ConfirmedSale
+  estimated: SaleReview
+  again: () => void
+}) {
   return (
     <section aria-labelledby="sale-confirmed-title" className="mx-auto grid w-full max-w-3xl min-w-0 gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <header className="flex items-start gap-3">
@@ -105,21 +131,10 @@ export function SaleReceipt({ sale, estimated, again }: {
           <p className="mt-1 text-sm text-slate-600">Venta #{sale.id}</p>
         </div>
       </header>
-      <dl className="grid gap-3 rounded-xl bg-canvas p-4 text-sm sm:grid-cols-2">
-        <div><dt className="text-slate-600">Fecha y hora (Lima)</dt>
-          <dd className="mt-1 font-semibold text-ink"><time dateTime={sale.soldAt}>{formatLimaDateTime(new Date(sale.soldAt))}</time></dd></div>
-        <div className="min-w-0"><dt className="text-slate-600">Vendedor</dt>
-          <dd className="mt-1 font-semibold wrap-anywhere text-ink">{sale.seller.username}</dd></div>
-      </dl>
-      {revisedPrices && <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-relaxed text-amber-900">
-        Los precios vigentes cambiaron al confirmar. Estimado: {formatPenCents(estimated.total)}. Importe confirmado: {formatPen(sale.totalAmount)}.
-      </div>}
-      <SaleLines lines={lines} />
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-200 pt-4">
-        <span className="font-semibold text-ink">Total confirmado</span>
-        <strong className="text-2xl wrap-anywhere text-ink tabular-nums">{formatPen(sale.totalAmount)}</strong>
-      </div>
-      <div className="flex justify-end">
+      <SaleRecord sale={sale} estimated={estimated} />
+      <div className="flex flex-wrap justify-end gap-2">
+        <Link to={salesHistoryPath} className="button button-secondary">Ver historial</Link>
+        <Link to={`${salesHistoryPath}?venta=${sale.id}`} className="button button-secondary">Ver detalle</Link>
         <Button onClick={again}><ReceiptText size={17} aria-hidden="true" /> Comenzar nueva venta</Button>
       </div>
     </section>

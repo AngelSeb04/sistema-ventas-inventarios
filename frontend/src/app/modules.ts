@@ -17,6 +17,7 @@ export const newSalePath = '/ventas/nueva'
 export const productsPath = '/productos'
 export const inventoryPath = '/inventario'
 export const salesHistoryPath = '/ventas/historial'
+export const usersPath = '/usuarios'
 
 export const modules: readonly AppModule[] = [
   { path: dashboardPath, title: 'Dashboard', icon: ChartNoAxesCombined, roles: bothRoles,
@@ -32,6 +33,6 @@ export const modules: readonly AppModule[] = [
   { path: salesHistoryPath, title: 'Historial de ventas', icon: ClipboardList, roles: bothRoles,
     description: 'Consulta todas las ventas registradas y su detalle.',
     sellerDescription: 'Consulta el historial y el detalle de tus propias ventas.' },
-  { path: '/usuarios', title: 'Usuarios', icon: UsersRound, roles: ['ADMIN'],
+  { path: usersPath, title: 'Usuarios', icon: UsersRound, roles: ['ADMIN'],
     description: 'Administra las cuentas y sus roles de acceso.' },
 ]

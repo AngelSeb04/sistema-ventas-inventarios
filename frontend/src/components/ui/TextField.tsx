@@ -9,13 +9,14 @@ type TextFieldProps = ComponentProps<'input'> & {
   error?: string
 }
 
-export function TextField({ id, label, icon: Icon, trailing, error, ...props }: TextFieldProps) {
+export function TextField({ id, label, icon: Icon, trailing, error, 'aria-describedby': description, ...props }: TextFieldProps) {
+  const describedBy = [description, error ? `${id}-error` : undefined].filter(Boolean).join(' ')
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
       <label className="text-sm font-semibold text-slate-800" htmlFor={id}>{label}</label>
       <div className={`text-field ${error ? 'text-field-invalid' : ''}`}>
         <Icon size={18} className="shrink-0 text-slate-500" aria-hidden="true" />
-        <input {...props} id={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />
+        <input {...props} id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy || undefined} />
         {trailing}
       </div>
       {error && <p id={`${id}-error`} className="text-sm text-rose-800">{error}</p>}

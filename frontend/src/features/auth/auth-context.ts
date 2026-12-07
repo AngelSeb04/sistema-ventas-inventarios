@@ -1,10 +1,12 @@
 import { createContext, useContext } from 'react'
 import type { LoginCredentials, SessionIdentity } from './session-api'
 
+export type SessionEndReason = 'expired' | 'closed' | 'account-changed'
+
 export type SessionState =
   | { status: 'checking' }
   | { status: 'unavailable'; message: string }
-  | { status: 'anonymous'; reason?: 'expired' | 'closed' }
+  | { status: 'anonymous'; reason?: SessionEndReason }
   | { status: 'authenticated'; identity: SessionIdentity }
 
 interface AuthContextValue {
@@ -13,6 +15,7 @@ interface AuthContextValue {
   signOut: () => Promise<void>
   retrySession: () => void
   revalidateSession: () => void
+  invalidateChangedSession: () => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

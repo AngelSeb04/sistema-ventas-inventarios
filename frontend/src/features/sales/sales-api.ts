@@ -21,6 +21,14 @@ export interface ConfirmedSale {
   totalAmount: string
 }
 
+export interface SaleSummary {
+  id: number
+  soldAt: string
+  seller: ConfirmedSale['seller']
+  totalUnits: number
+  totalAmount: string
+}
+
 const isMoney = (value: unknown) => typeof value === 'string' && /^\d+\.\d{2}$/.test(value)
 
 export async function registerSale(items: SaleLineRequest[]): Promise<ConfirmedSale> {

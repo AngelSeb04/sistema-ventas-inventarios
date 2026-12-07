@@ -1,4 +1,7 @@
 import { apiRequest } from '../../api/client'
+import type { SaleSummary } from '../sales/sales-api'
+
+export type RecentSale = SaleSummary
 
 export interface DashboardSummary {
   date: string
@@ -10,14 +13,6 @@ export interface DashboardSummary {
 
 export interface DailySales {
   date: string
-  totalAmount: string
-}
-
-export interface RecentSale {
-  id: number
-  soldAt: string
-  seller: { id: number; username: string }
-  totalUnits: number
   totalAmount: string
 }
 

@@ -6,11 +6,11 @@ import { Dialog } from '../../components/ui/Dialog'
 import { Feedback, LoadingStatus } from '../../components/ui/Feedback'
 import { SelectField } from '../../components/ui/SelectField'
 import { TextField } from '../../components/ui/TextField'
-import { formatLimaDateTime } from '../../lib/lima-time'
+import { formatLimaDateTime, readDateParam } from '../../lib/lima-time'
 import type { Page } from '../catalog/catalog-api'
 import { InventoryPicker } from './InventoryPicker'
-import { InventoryResults } from './InventoryResults'
-import { SortSelect } from './SortSelect'
+import { PagedResults } from '../../components/ui/PagedResults'
+import { SortSelect } from '../../components/ui/SortSelect'
 import { movementsPath } from './inventory-api'
 import type { Movement } from './inventory-api'
 import { pageSize, readId, readSort, useInventoryFilters } from './inventory-filters'
@@ -110,12 +110,6 @@ function Detail({ id, close }: { id: number; close: () => void }) {
   )
 }
 
-function readDate(value: string | null) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return ''
-  const day = new Date(`${value}T00:00:00Z`)
-  return Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== value ? '' : value
-}
-
 export function MovementList() {
   const { params, page, change, changePage } = useInventoryFilters()
   const [detail, setDetail] = useState<number>()
@@ -123,8 +117,8 @@ export function MovementList() {
   const user = readId(params.get('userId'))
   const filter = params.get('type')
   const type = filter && Object.hasOwn(types, filter) ? filter : ''
-  const from = readDate(params.get('from'))
-  const to = readDate(params.get('to'))
+  const from = readDateParam(params.get('from'))
+  const to = readDateParam(params.get('to'))
   const invalidRange = Boolean(from && to && from > to)
   const sort = readSort(params.get('sort'), sortFields, 'occurredAt,desc')
   const query = new URLSearchParams({ page: String(page), size: String(pageSize), sort })
@@ -154,7 +148,7 @@ export function MovementList() {
           <SortSelect fields={sortFields} selected={sort} change={value => change('sort', value)} />
         </div>
       </div>
-      {!invalidRange && <InventoryResults label="movimientos" result={result} refresh={refresh} changePage={changePage}
+      {!invalidRange && <PagedResults label="movimientos" result={result} refresh={refresh} changePage={changePage}
         render={items => <MovementTable items={items} open={setDetail} />} />}
       {detail && <Detail id={detail} close={() => setDetail(undefined)} />}
     </section>

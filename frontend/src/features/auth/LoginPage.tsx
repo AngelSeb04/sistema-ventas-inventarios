@@ -7,10 +7,11 @@ import { Feedback } from '../../components/ui/Feedback'
 import { TextField } from '../../components/ui/TextField'
 import { AuthLayout } from '../../layouts/AuthLayout'
 import { useAuth } from './auth-context'
+import type { SessionEndReason } from './auth-context'
 
 type FieldErrors = Partial<Record<'username' | 'password', string>>
 
-export function LoginPage({ reason }: { reason?: 'expired' | 'closed' }) {
+export function LoginPage({ reason }: { reason?: SessionEndReason }) {
   const { signIn } = useAuth()
   const usernameRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
@@ -75,6 +76,7 @@ export function LoginPage({ reason }: { reason?: 'expired' | 'closed' }) {
         <form className="mt-8 grid gap-5" noValidate onSubmit={submit}>
           {message && <Feedback message={message} />}
           {!attempted && reason === 'expired' && <Feedback message="Tu sesión terminó. Vuelve a iniciar sesión." />}
+          {!attempted && reason === 'account-changed' && <Feedback message="Tu cuenta cambió. Vuelve a iniciar sesión." />}
           {!attempted && reason === 'closed' && <Feedback tone="success" message="Cerraste sesión correctamente." />}
           <TextField
             id="username" name="username" label="Usuario" icon={UserRound} ref={usernameRef}

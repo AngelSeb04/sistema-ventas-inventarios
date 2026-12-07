@@ -7,13 +7,13 @@ import { Feedback, LoadingStatus } from '../../components/ui/Feedback'
 import { Pagination } from '../../components/ui/Pagination'
 import type { Page, Product } from '../catalog/catalog-api'
 import { stockPath } from './inventory-api'
-import type { InventoryUser } from './inventory-api'
+import type { UserAccount } from '../users/users-api'
 
 const size = 8
-type Option = Product | InventoryUser
+type Option = Product | UserAccount
 const optionLabel = (option: Option) => 'sku' in option ? `${option.name} · ${option.sku}` : option.username
 
-export function InventoryPicker({ kind, value, select, selectedLabel, activeOnly, clearable, disabled, error }: {
+export function InventoryPicker({ kind, value, select, selectedLabel, activeOnly, clearable, disabled, error, label: labelOverride, allLabel }: {
   kind: 'product' | 'user'
   value?: number
   select: (id?: number) => void
@@ -22,6 +22,8 @@ export function InventoryPicker({ kind, value, select, selectedLabel, activeOnly
   clearable?: boolean
   disabled?: boolean
   error?: string
+  label?: string
+  allLabel?: string
 }) {
   const id = useId()
   const toggle = useRef<HTMLButtonElement>(null)
@@ -30,7 +32,7 @@ export function InventoryPicker({ kind, value, select, selectedLabel, activeOnly
   const [page, setPage] = useState(0)
   const [lastChoice, setLastChoice] = useState<Option>()
   const product = kind === 'product'
-  const label = product ? 'Producto' : 'Usuario responsable'
+  const label = labelOverride ?? (product ? 'Producto' : 'Usuario responsable')
   const cached = (lastChoice?.id === value && lastChoice ? optionLabel(lastChoice) : undefined) ?? selectedLabel
   const detailPath: ApiPath | null = clearable && value && !cached
     ? `/api/${product ? 'products' : 'users'}/${value}` : null
@@ -52,7 +54,7 @@ export function InventoryPicker({ kind, value, select, selectedLabel, activeOnly
     toggle.current?.focus()
   }
 
-  const anyLabel = product ? 'Todos los productos' : 'Todos los usuarios'
+  const anyLabel = allLabel ?? (product ? 'Todos los productos' : 'Todos los usuarios')
 
   return (
     <div className="grid min-w-0 gap-1.5">

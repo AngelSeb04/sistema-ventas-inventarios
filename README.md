@@ -27,7 +27,7 @@ Docker, Testcontainers y el despliegue en la nube quedan como opciones para una 
 | Ruta | Contenido previsto |
 | --- | --- |
 | `backend/` | Aplicación Spring Boot en `com.angelseb.ventasinventarios`, Maven Wrapper, migraciones Flyway, autenticación por sesión, API de usuarios y pruebas. |
-| `frontend/` | Aplicación React con TypeScript. Incluye login, dashboard, catálogo, inventario y registro de ventas por rol. |
+| `frontend/` | Aplicación React con TypeScript. Incluye login, dashboard, catálogo, inventario, registro e historial de ventas y gestión de usuarios por rol. |
 | `database/` | Recursos auxiliares de base de datos. Las migraciones de Flyway se integrarán en `backend/`. |
 | `docs/` | Documentación de requisitos y diseño técnico. |
 
@@ -90,7 +90,11 @@ En **Productos y categorías**, `ADMIN` puede registrar, editar y cambiar el est
 
 En **Inventario**, `ADMIN` consulta existencias, registra entradas y ajustes con motivo, y filtra el historial por producto, responsable, tipo y fecha de Lima. La confirmación muestra un saldo estimado. Tras guardar, se consulta el saldo actualizado en el servidor. Si se pierde la conexión al confirmar, revisa **Movimientos** antes de repetir la operación.
 
-En **Nueva venta**, `ADMIN` y `VENDEDOR` seleccionan productos activos, revisan el carrito y confirman la venta. La pantalla muestra el importe definitivo y avisa si cambió un precio. Si la respuesta se pierde, el registro queda bloqueado para esa cuenta en el navegador hasta que el usuario confirme que revisó sus ventas. Puedes consultar las ventas recientes en el dashboard. Historial de ventas y Usuarios muestran por ahora vistas temporales.
+En **Nueva venta**, `ADMIN` y `VENDEDOR` seleccionan productos activos, revisan el carrito y confirman la venta. La pantalla muestra el importe definitivo y permite abrir su detalle en **Historial de ventas**. Si la respuesta se pierde, el registro permanece bloqueado para esa cuenta en el navegador. Consulta el historial completo y confirma explícitamente que lo revisaste antes de empezar otra venta. El bloqueo del navegador protege contra reintentos accidentales.
+
+**Historial de ventas** permite buscar por identificador, filtrar por fechas de Lima y consultar precios históricos. `ADMIN` puede filtrar por vendedor. `VENDEDOR` consulta únicamente sus propias ventas.
+
+En **Usuarios**, `ADMIN` registra cuentas, edita el nombre y el rol, y confirma cambios de estado. La API pagina las cuentas y la búsqueda y los filtros se aplican a la página visible. Cambiar el nombre, rol o estado invalida las sesiones de la cuenta afectada.
 
 ## Configuración local de PostgreSQL
 
@@ -122,4 +126,4 @@ java -jar target/ventas-inventarios-0.1.0-exec.jar --spring.profiles.active=api-
 2. Para probar una escritura, ejecuta `GET /api/auth/csrf` en Swagger y copia `token` a `csrfHeader` mediante **Authorize**. El navegador envía por sí mismo la cookie HttpOnly desde ese origen. Deja vacío `sessionCookie`.
 3. Tras cerrar sesión, iniciar otra o expirar la sesión, obtén un token vigente y actualiza `csrfHeader`. Swagger y OpenAPI están deshabilitados por defecto. Activa el perfil solo para el desarrollo local.
 
-**Estado.** Fase 3, paso 5. Dashboard, catálogo, inventario y registro de ventas integrados con el backend.
+**Estado.** Fase 3, paso 6. Historial de ventas y gestión de usuarios integrados con el backend.

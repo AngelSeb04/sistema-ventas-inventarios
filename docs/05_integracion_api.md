@@ -38,7 +38,7 @@ El formulario auxiliar `/docs-login` aparece al activar el perfil `api-docs` y p
 | `503` | `RESOURCE_BUSY` indica reversión por bloqueo. Mostrar el mensaje y permitir que el usuario decida cuándo intentar de nuevo. |
 | `500` | Mostrar el error genérico y conservar los datos necesarios para que el usuario revise el resultado. |
 
-Ante una desconexión, un timeout del cliente u otra respuesta incierta de `POST /api/sales`, **React debe evitar el reintento automático**. El servidor pudo confirmar la transacción antes de que el navegador recibiera la respuesta. Consultar el historial, confirmar el resultado con el usuario y volver a solicitar la venta solo si corresponde.
+Ante una desconexión, un timeout del cliente u otra respuesta incierta de `POST /api/sales`, React conserva un bloqueo por cuenta en el navegador para evitar el reintento automático. El servidor pudo confirmar la transacción antes de que el navegador recibiera la respuesta. El historial completo permite revisar las operaciones. Visitarlo conserva el bloqueo y la confirmación explícita de la revisión permite empezar otra venta. Esta protección del cliente es independiente del contrato de `POST /api/sales`.
 
 ## Flujo de sesión y CSRF para React
 
@@ -50,6 +50,8 @@ Ante una desconexión, un timeout del cliente u otra respuesta incierta de `POST
 La sesión vence por inactividad en 30 minutos por defecto. `SESSION_TIMEOUT` permite cambiar ese plazo. El inicio de sesión y `GET /api/auth/me` devuelven `{"id":3,"username":"vendedor","role":"VENDEDOR"}`. La respuesta de CSRF tiene `headerName` y `token`. El cierre exitoso devuelve `{"status":"LOGGED_OUT"}`.
 
 Solo `ADMIN` puede usar `GET /api/users`, `GET /api/users/{id}`, `POST /api/users`, `PUT /api/users/{id}` y `PATCH /api/users/{id}/status`. La lista admite `page` y `size`. El alta recibe `username`, `password` y `role`. La edición recibe `username` y `role`, y el cambio de estado recibe `active`. Las respuestas de usuario contienen `id`, `username`, `role`, `active` y `createdAt`. El listado usa orden ascendente por ID. Los roles válidos son `ADMIN` y `VENDEDOR`. El plazo para escrituras de cuentas se configura con `USER_LOCK_TIMEOUT_MS` (5000 ms por defecto).
+
+La contraseña de alta requiere al menos 12 caracteres y un máximo de 72 bytes UTF-8. React verifica la coincidencia de la contraseña con su confirmación antes de enviar el formulario. El backend devuelve `409 LAST_ACTIVE_ADMIN` si el cambio dejaría el sistema sin un administrador activo.
 
 ## API de catálogo
 
