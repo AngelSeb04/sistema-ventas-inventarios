@@ -19,7 +19,17 @@ React usa rutas relativas `/api` y JSON, con la excepción del formulario de ini
 | Totales de catálogo del dashboard | — | Comunes | Comunes |
 | Interfaz y especificación OpenAPI con perfil de desarrollo | — | Sí | — |
 
-El formulario auxiliar `/docs-login` aparece al activar el perfil `api-docs` y permite establecer una sesión antes de abrir Swagger. Un usuario anónimo puede cargar el formulario y el backend verifica el rol antes de servir la interfaz o los archivos de OpenAPI.
+## Swagger en desarrollo
+
+Desde `backend/`, inicia el JAR con el perfil `api-docs`.
+
+```powershell
+java -jar target/ventas-inventarios-0.1.0-exec.jar --spring.profiles.active=api-docs
+```
+
+Abre `/docs-login` en el mismo host y puerto del backend e inicia sesión como `ADMIN`. La interfaz está en `/swagger-ui/index.html` y la especificación en `/v3/api-docs` o `/v3/api-docs.yaml`.
+
+Para probar una escritura, solicita `GET /api/auth/csrf` y copia `token` a `csrfHeader` mediante **Authorize**. Deja vacío `sessionCookie` porque el navegador envía la cookie de sesión. Obtén un token nuevo si cambia o expira la sesión.
 
 ## Convenciones y respuestas
 
