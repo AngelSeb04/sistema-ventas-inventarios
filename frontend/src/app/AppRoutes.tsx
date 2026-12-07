@@ -3,11 +3,12 @@ import { Button } from '../components/ui/Button'
 import { Feedback, LoadingStatus } from '../components/ui/Feedback'
 import { LoginPage } from '../features/auth/LoginPage'
 import { useAuth } from '../features/auth/auth-context'
+import { CatalogPage } from '../features/catalog/CatalogPage'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { AppLayout } from '../layouts/AppLayout'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { WorkspaceNotice, WorkspacePage } from '../pages/WorkspacePage'
-import { dashboardPath, modules } from './modules'
+import { dashboardPath, modules, productsPath } from './modules'
 
 export function AppRoutes() {
   const { session, retrySession } = useAuth()
@@ -32,12 +33,14 @@ export function AppRoutes() {
   if (session.status === 'anonymous') {
     if (location.pathname === '/login') return <LoginPage reason={session.reason} />
     const from = session.reason === 'closed' ? undefined : location.pathname
-    return <Navigate to="/login" replace state={{ from }} />
+    return <Navigate to="/login" replace state={{ from, search: location.search }} />
   }
 
   const { identity } = session
   const from: unknown = location.state?.from
-  const afterLogin = modules.find(module => module.path === from && module.roles.includes(identity.role))?.path ?? dashboardPath
+  const allowedPath = modules.find(module => module.path === from && module.roles.includes(identity.role))?.path
+  const search: unknown = location.state?.search
+  const afterLogin = { pathname: allowedPath ?? dashboardPath, search: allowedPath && typeof search === 'string' && search.startsWith('?') ? search : '' }
 
   return (
     <Routes>
@@ -50,7 +53,9 @@ export function AppRoutes() {
             : module.description
           const page = module.path === dashboardPath
             ? <DashboardPage key={`${identity.id}:${identity.role}`} role={identity.role} />
-            : <WorkspacePage title={module.title} icon={module.icon} description={description} />
+            : module.path === productsPath
+              ? <CatalogPage key={`${identity.id}:${identity.role}`} role={identity.role} />
+              : <WorkspacePage title={module.title} icon={module.icon} description={description} />
           return (
             <Route
               key={module.path} path={module.path}

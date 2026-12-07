@@ -2,7 +2,7 @@ type ApiPath = `/api/${string}`
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-  body?: URLSearchParams | Record<string, unknown>
+  body?: URLSearchParams | Record<string, unknown> | string
   signal?: AbortSignal
 }
 
@@ -57,7 +57,7 @@ export async function apiRequest<T>(path: ApiPath, options: RequestOptions = {})
     return requestJson<T>(path, method, headers, body, signal)
   }
   if (body !== undefined) headers.set('Content-Type', 'application/json')
-  return requestJson<T>(path, method, headers, JSON.stringify(body), signal)
+  return requestJson<T>(path, method, headers, typeof body === 'string' ? body : JSON.stringify(body), signal)
 }
 
 async function requestJson<T>(
